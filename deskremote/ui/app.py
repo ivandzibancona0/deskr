@@ -8,6 +8,7 @@ import subprocess
 import threading
 import time
 from tkinter import messagebox
+from typing import Any, Callable
 
 import customtkinter as ctk
 import pyperclip
@@ -32,6 +33,7 @@ from deskremote.crypto.e2ee import (
     SessionInfo,
 )
 from deskremote.crypto.trust_store import TrustEvaluation, TrustStatus, TrustStore
+from deskremote.i18n import get_language, set_language, t
 from deskremote.network.protocol import PacketType, send_json
 from deskremote.network.server import (
     ActiveServerInfo,
@@ -43,14 +45,22 @@ from deskremote.security.audit import get_audit_logger
 from deskremote.ui.icons import IconLibrary
 from deskremote.ui.remote_window import RemoteControlWindow
 
-TUNNEL_OPTIONS: dict[str, str] = {
-    "Automático Global (Recomendado)": "auto",
-    "Túnel Global Bore (bore.pub)": "bore",
-    "Túnel Global SSH (Pinggy)": "ssh_pinggy",
-    "Túnel Global SSH (Serveo)": "ssh_serveo",
-    "Router UPnP Automático": "upnp",
-    "Solo Red Local (LAN)": "lan",
-}
+TUNNEL_MODE_KEYS: tuple[str, ...] = (
+    "auto",
+    "bore",
+    "ssh_pinggy",
+    "ssh_serveo",
+    "upnp",
+    "lan",
+)
+
+
+def _tunnel_options_map() -> dict[str, str]:
+    return {t(f"tunnel.{mode}"): mode for mode in TUNNEL_MODE_KEYS}
+
+
+def _tunnel_label(mode: str) -> str:
+    return t(f"tunnel.{mode}")
 
 
 class SessionApprovalDialog(ctk.CTkToplevel):
@@ -66,7 +76,7 @@ class SessionApprovalDialog(ctk.CTkToplevel):
         direction_label: str,
     ) -> None:
         super().__init__(master)
-        self.title("Confirmación de Seguridad E2EE — DeskRemote")
+        self.title(t("approval.title"))
         self.geometry("490x400")
         self.resizable(False, False)
         self.configure(fg_color=COLORS["bg"])
@@ -78,17 +88,17 @@ class SessionApprovalDialog(ctk.CTkToplevel):
 
         # Status banner styling based on TOFU result
         if trust_eval.status == TrustStatus.TRUSTED:
-            badge_text = "EQUIPO DE CONFIANZA VERIFICADO (TOFU)"
+            badge_text = t("approval.badge_trusted")
             badge_bg = COLORS["success_soft"]
             badge_fg = COLORS["success"]
             ico_color = "#10B981"
         elif trust_eval.status == TrustStatus.KEY_CHANGED:
-            badge_text = "¡ALERTA! LA IDENTIDAD ED25519 DE ESTE EQUIPO CAMBIÓ"
+            badge_text = t("approval.badge_key_changed")
             badge_bg = COLORS["accent_soft"]
             badge_fg = COLORS["danger"]
             ico_color = "#EF4444"
         else:
-            badge_text = "NUEVO EQUIPO — PRIMERA CONEXIÓN"
+            badge_text = t("approval.badge_new")
             badge_bg = COLORS["info_soft"]
             badge_fg = COLORS["info"]
             ico_color = "#3B82F6"
@@ -133,19 +143,19 @@ class SessionApprovalDialog(ctk.CTkToplevel):
         )
         info_box.pack(fill="x", padx=18, pady=(0, 12))
 
-        rows = [
-            ("Equipo remoto", f"{session_info.peer_name} ({remote_ip})"),
-            ("Identidad Ed25519", session_info.peer_fingerprint),
-            ("Huella de Sesión", session_info.session_fingerprint),
-            ("Cifrado", "SPAKE2(P-256) + X25519 + AES-256-GCM"),
+        rows: list[tuple[str, str, bool]] = [
+            (t("approval.row_remote_device"), f"{session_info.peer_name} ({remote_ip})", False),
+            (t("approval.row_identity"), session_info.peer_fingerprint, False),
+            (t("approval.row_session_fp"), session_info.session_fingerprint, False),
+            (t("approval.row_cipher"), "SPAKE2(P-256) + X25519 + AES-256-GCM", False),
         ]
         if trust_eval.status == TrustStatus.KEY_CHANGED and trust_eval.existing_record:
             rows.insert(
                 2,
-                ("Clave anterior", trust_eval.existing_record.fingerprint),
+                (t("approval.row_prev_key"), trust_eval.existing_record.fingerprint, True),
             )
 
-        for k, v in rows:
+        for k, v, is_danger in rows:
             r = ctk.CTkFrame(info_box, fg_color="transparent")
             r.pack(fill="x", padx=12, pady=4)
             ctk.CTkLabel(
@@ -161,15 +171,13 @@ class SessionApprovalDialog(ctk.CTkToplevel):
                 text=v,
                 anchor="w",
                 font=(MONO_FONT, 11),
-                text_color=COLORS["danger"]
-                if k == "Clave anterior"
-                else COLORS["text"],
+                text_color=COLORS["danger"] if is_danger else COLORS["text"],
             ).pack(side="left", fill="x", expand=True)
 
         self._remember_var = ctk.BooleanVar(value=self.remember_peer)
         ctk.CTkCheckBox(
             card,
-            text="Recordar este equipo como confiable (TOFU)",
+            text=t("approval.remember_peer"),
             variable=self._remember_var,
             font=(FONT_FAMILY, 12),
             fg_color=COLORS["accent"],
@@ -181,7 +189,7 @@ class SessionApprovalDialog(ctk.CTkToplevel):
 
         ctk.CTkButton(
             btn_row,
-            text="Rechazar",
+            text=t("approval.reject"),
             height=40,
             corner_radius=10,
             font=(FONT_FAMILY, 13, "bold"),
@@ -193,7 +201,7 @@ class SessionApprovalDialog(ctk.CTkToplevel):
 
         ctk.CTkButton(
             btn_row,
-            text="Aceptar Conexión",
+            text=t("approval.accept"),
             height=40,
             corner_radius=10,
             font=(FONT_FAMILY, 13, "bold"),
@@ -227,7 +235,7 @@ class DeskRemoteApp(ctk.CTk):
         ctk.set_appearance_mode("dark")
         ctk.set_default_color_theme("blue")
 
-        self.title(f"{APP_NAME} — Escritorio Remoto Cifrado E2EE")
+        self.title(t("app.title", app_name=APP_NAME))
         self.geometry("1060x700")
         self.minsize(940, 640)
         self.configure(fg_color=COLORS["bg"])
@@ -238,6 +246,21 @@ class DeskRemoteApp(ctk.CTk):
         self.audit = get_audit_logger()
         self.icons = IconLibrary()
         self._is_dark = True
+        self._i18n_bindings: list[Callable[[], None]] = []
+
+        # UI state trackers for accurate live language refresh
+        self._selected_tunnel_mode = "auto"
+        self._host_state = "idle"
+        self._guest_state = "idle"
+        self._guest_peer_name: str | None = None
+        self._guest_session_fp: str | None = None
+        self._guest_listener_state = "idle"
+        self._guest_listener_code = ""
+        self._guest_listener_pin = ""
+        self._guest_listener_info: ActiveServerInfo | None = None
+        self._guest_copy_feedback_key: str | None = None
+        self._guest_copy_reset_job: str | None = None
+        self._direct_connecting = False
 
         # Active components
         self._host_server: TemporarySessionServer | None = None
@@ -254,8 +277,20 @@ class DeskRemoteApp(ctk.CTk):
         self._build_layout()
         self.protocol("WM_DELETE_WINDOW", self._on_app_close)
         self._log_security(
-            f"Identidad Ed25519 (DPAPI) cargada: {self.identity.fingerprint} ({platform.node()})"
+            t("log.identity_loaded", fp=self.identity.fingerprint, node=platform.node())
         )
+
+    def _bind_text(self, widget: Any, key: str, **kwargs: Any) -> Any:
+        """Register a widget's text property for live in-place language updates."""
+        self._i18n_bindings.append(lambda w=widget, k=key, kw=kwargs: w.configure(text=t(k, **kw)))
+        return widget
+
+    def _bind_placeholder(self, entry: ctk.CTkEntry, key: str) -> ctk.CTkEntry:
+        """Register an entry's placeholder_text for live in-place language updates."""
+        self._i18n_bindings.append(
+            lambda e=entry, k=key: e.configure(placeholder_text=t(k))
+        )
+        return entry
 
     def _apply_window_icon(self) -> None:
         """Apply DeskR.ico to window titlebar & taskbar (re-applied after CTk's delayed default)."""
@@ -309,15 +344,15 @@ class DeskRemoteApp(ctk.CTk):
 
         self._nav_buttons: dict[str, ctk.CTkButton] = {}
         nav_items = [
-            ("host", "Anfitrión (Controlar)", "server"),
-            ("guest", "Huésped (Dar Acceso)", "monitor"),
-            ("direct", "Conexión Directa", "link"),
-            ("security", "Seguridad y Red", "shield_lock"),
+            ("host", "nav.host", "server"),
+            ("guest", "nav.guest", "monitor"),
+            ("direct", "nav.direct", "link"),
+            ("security", "nav.security", "shield_lock"),
         ]
-        for key, label, ico in nav_items:
+        for key, label_key, ico in nav_items:
             btn = ctk.CTkButton(
                 self._sidebar,
-                text=f"  {label}",
+                text=t(label_key),
                 image=self.icons.get(ico, 18),
                 compound="left",
                 anchor="w",
@@ -330,6 +365,7 @@ class DeskRemoteApp(ctk.CTk):
                 command=lambda k=key: self._select_nav(k),
             )
             btn.pack(fill="x", padx=14, pady=4)
+            self._bind_text(btn, label_key)
             self._nav_buttons[key] = btn
 
         bottom = ctk.CTkFrame(self._sidebar, fg_color="transparent")
@@ -344,11 +380,14 @@ class DeskRemoteApp(ctk.CTk):
         )
         id_card.pack(fill="x", pady=(0, 10))
 
-        ctk.CTkLabel(
-            id_card,
-            text="IDENTIDAD DEL EQUIPO",
-            font=(FONT_FAMILY, 9, "bold"),
-            text_color=COLORS["text_muted"],
+        self._bind_text(
+            ctk.CTkLabel(
+                id_card,
+                text=t("sidebar.identity_label"),
+                font=(FONT_FAMILY, 9, "bold"),
+                text_color=COLORS["text_muted"],
+            ),
+            "sidebar.identity_label",
         ).pack(anchor="w", padx=12, pady=(8, 1))
 
         ctk.CTkLabel(
@@ -358,9 +397,75 @@ class DeskRemoteApp(ctk.CTk):
             text_color=COLORS["text"],
         ).pack(anchor="w", padx=12, pady=(0, 8))
 
+        self._lang_btn = ctk.CTkFrame(
+            bottom,
+            height=36,
+            corner_radius=9,
+            fg_color=COLORS["surface_alt"],
+            cursor="hand2",
+        )
+        self._lang_btn.pack(fill="x", pady=(0, 8))
+        self._lang_btn.pack_propagate(False)
+
+        lang_ico = ctk.CTkLabel(
+            self._lang_btn,
+            text="",
+            image=self.icons.get("globe", 16),
+            fg_color="transparent",
+            cursor="hand2",
+        )
+        lang_ico.pack(side="left", padx=(12, 8))
+
+        self._lang_es_lbl = ctk.CTkLabel(
+            self._lang_btn,
+            text="Español (ES)",
+            font=(FONT_FAMILY, 11, "bold"),
+            text_color=COLORS["accent"],
+            fg_color="transparent",
+            cursor="hand2",
+        )
+        self._lang_es_lbl.pack(side="left")
+
+        lang_sep = ctk.CTkLabel(
+            self._lang_btn,
+            text=" | ",
+            font=(FONT_FAMILY, 11),
+            text_color=COLORS["text_muted"],
+            fg_color="transparent",
+            cursor="hand2",
+        )
+        lang_sep.pack(side="left")
+
+        self._lang_en_lbl = ctk.CTkLabel(
+            self._lang_btn,
+            text="English (EN)",
+            font=(FONT_FAMILY, 11),
+            text_color=COLORS["text_muted"],
+            fg_color="transparent",
+            cursor="hand2",
+        )
+        self._lang_en_lbl.pack(side="left")
+
+        def _lang_hover_in(_e: Any) -> None:
+            self._lang_btn.configure(fg_color=COLORS["surface_hover"])
+
+        def _lang_hover_out(_e: Any) -> None:
+            px, py = self._lang_btn.winfo_pointerxy()
+            rx, ry = self._lang_btn.winfo_rootx(), self._lang_btn.winfo_rooty()
+            rw, rh = self._lang_btn.winfo_width(), self._lang_btn.winfo_height()
+            if not (rx <= px <= rx + rw and ry <= py <= ry + rh):
+                self._lang_btn.configure(fg_color=COLORS["surface_alt"])
+
+        for w in (self._lang_btn, lang_ico, self._lang_es_lbl, lang_sep, self._lang_en_lbl):
+            w.bind("<Button-1>", lambda _e: self._toggle_language())
+            w.bind("<Enter>", _lang_hover_in)
+            w.bind("<Leave>", _lang_hover_out)
+
+        self._update_lang_indicator()
+
         self._theme_btn = ctk.CTkButton(
             bottom,
-            text="  Modo Claro",
+            text=t("sidebar.theme_light"),
             image=self.icons.get("sun", 16),
             compound="left",
             anchor="w",
@@ -398,20 +503,26 @@ class DeskRemoteApp(ctk.CTk):
         hdr = ctk.CTkFrame(page, fg_color="transparent")
         hdr.pack(fill="x", padx=30, pady=(26, 14))
 
-        ctk.CTkLabel(
-            hdr,
-            text="Anfitrión — Servidor Temporal",
-            font=(FONT_FAMILY, 24, "bold"),
-            text_color=COLORS["text"],
+        self._bind_text(
+            ctk.CTkLabel(
+                hdr,
+                text=t("host.title"),
+                font=(FONT_FAMILY, 24, "bold"),
+                text_color=COLORS["text"],
+            ),
+            "host.title",
         ).pack(anchor="w")
 
-        ctk.CTkLabel(
-            hdr,
-            text="Crea un servidor efímero protegido con SPAKE2 + X25519 + AES-256-GCM y aprobación TOFU antes de cada sesión.",
-            font=(FONT_FAMILY, 13),
-            text_color=COLORS["text_secondary"],
-            wraplength=700,
-            justify="left",
+        self._bind_text(
+            ctk.CTkLabel(
+                hdr,
+                text=t("host.subtitle"),
+                font=(FONT_FAMILY, 13),
+                text_color=COLORS["text_secondary"],
+                wraplength=700,
+                justify="left",
+            ),
+            "host.subtitle",
         ).pack(anchor="w", pady=(4, 0))
 
         grid = ctk.CTkFrame(page, fg_color="transparent")
@@ -429,27 +540,33 @@ class DeskRemoteApp(ctk.CTk):
         )
         left.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
 
-        ctk.CTkLabel(
-            left,
-            text="  Configuración del Servidor Temporal",
-            image=self.icons.get("globe", 18),
-            compound="left",
-            font=(FONT_FAMILY, 15, "bold"),
-            text_color=COLORS["text"],
+        self._bind_text(
+            ctk.CTkLabel(
+                left,
+                text=t("host.config_title"),
+                image=self.icons.get("globe", 18),
+                compound="left",
+                font=(FONT_FAMILY, 15, "bold"),
+                text_color=COLORS["text"],
+            ),
+            "host.config_title",
         ).pack(anchor="w", padx=22, pady=(22, 12))
 
-        ctk.CTkLabel(
-            left,
-            text="Alcance de red (WAN / Internet):",
-            font=(FONT_FAMILY, 12),
-            text_color=COLORS["text_secondary"],
+        self._bind_text(
+            ctk.CTkLabel(
+                left,
+                text=t("host.scope_label"),
+                font=(FONT_FAMILY, 12),
+                text_color=COLORS["text_secondary"],
+            ),
+            "host.scope_label",
         ).pack(anchor="w", padx=22, pady=(4, 6))
 
-        self._tunnel_var = ctk.StringVar(value="Automático Global (Recomendado)")
-        ctk.CTkOptionMenu(
+        self._tunnel_var = ctk.StringVar(value=_tunnel_label(self._selected_tunnel_mode))
+        self._tunnel_menu = ctk.CTkOptionMenu(
             left,
             variable=self._tunnel_var,
-            values=list(TUNNEL_OPTIONS.keys()),
+            values=list(_tunnel_options_map().keys()),
             height=38,
             corner_radius=10,
             font=(FONT_FAMILY, 12),
@@ -457,7 +574,9 @@ class DeskRemoteApp(ctk.CTk):
             button_color=COLORS["surface_hover"],
             button_hover_color=COLORS["border"],
             text_color=COLORS["text"],
-        ).pack(fill="x", padx=22, pady=(0, 16))
+            command=self._on_tunnel_mode_change,
+        )
+        self._tunnel_menu.pack(fill="x", padx=22, pady=(0, 16))
 
         self._host_status_box = ctk.CTkFrame(
             left,
@@ -470,7 +589,7 @@ class DeskRemoteApp(ctk.CTk):
 
         self._host_status_lbl = ctk.CTkLabel(
             self._host_status_box,
-            text="Servidor inactivo. Ningún puerto expuesto.",
+            text=t("host.status_idle"),
             font=(FONT_FAMILY, 12),
             text_color=COLORS["text_secondary"],
             wraplength=290,
@@ -480,7 +599,7 @@ class DeskRemoteApp(ctk.CTk):
 
         self._host_start_btn = ctk.CTkButton(
             left,
-            text="  Iniciar Servidor Temporal",
+            text=t("host.btn_start"),
             image=self.icons.mono("play", 16, "#FFFFFF"),
             compound="left",
             height=46,
@@ -494,19 +613,23 @@ class DeskRemoteApp(ctk.CTk):
 
         caps = ctk.CTkFrame(left, fg_color="transparent")
         caps.pack(fill="x", padx=22, pady=(6, 16))
-        for txt in (
-            "PAKE SPAKE2 (RFC 9382) + scrypt inmune a fuerza bruta offline",
-            f"Auto-rotación de PIN tras {MAX_AUTH_FAILURES} intentos fallidos",
-            "Confirmación interactiva con verificación TOFU de identidad",
-            "Modo sesión única + auditoría persistente cifrada E2EE",
+        for cap_key, cap_kw in (
+            ("host.cap_1", {}),
+            ("host.cap_2", {"max_failures": MAX_AUTH_FAILURES}),
+            ("host.cap_3", {}),
+            ("host.cap_4", {}),
         ):
-            ctk.CTkLabel(
-                caps,
-                text=f"  {txt}",
-                image=self.icons.mono("check", 13, "#10B981"),
-                compound="left",
-                font=(FONT_FAMILY, 11),
-                text_color=COLORS["text_secondary"],
+            self._bind_text(
+                ctk.CTkLabel(
+                    caps,
+                    text=t(cap_key, **cap_kw),
+                    image=self.icons.mono("check", 13, "#10B981"),
+                    compound="left",
+                    font=(FONT_FAMILY, 11),
+                    text_color=COLORS["text_secondary"],
+                ),
+                cap_key,
+                **cap_kw,
             ).pack(anchor="w", pady=3)
 
         right = ctk.CTkFrame(
@@ -518,20 +641,26 @@ class DeskRemoteApp(ctk.CTk):
         )
         right.grid(row=0, column=1, sticky="nsew", padx=(10, 0))
 
-        ctk.CTkLabel(
-            right,
-            text="  Invitación de Sesión Cifrada",
-            image=self.icons.mono("shield_lock", 18, "#10B981"),
-            compound="left",
-            font=(FONT_FAMILY, 15, "bold"),
-            text_color=COLORS["text"],
+        self._bind_text(
+            ctk.CTkLabel(
+                right,
+                text=t("host.invite_title"),
+                image=self.icons.mono("shield_lock", 18, "#10B981"),
+                compound="left",
+                font=(FONT_FAMILY, 15, "bold"),
+                text_color=COLORS["text"],
+            ),
+            "host.invite_title",
         ).pack(anchor="w", padx=22, pady=(22, 6))
 
-        ctk.CTkLabel(
-            right,
-            text="Comparte estos datos con el equipo Huésped:",
-            font=(FONT_FAMILY, 12),
-            text_color=COLORS["text_secondary"],
+        self._bind_text(
+            ctk.CTkLabel(
+                right,
+                text=t("host.invite_subtitle"),
+                font=(FONT_FAMILY, 12),
+                text_color=COLORS["text_secondary"],
+            ),
+            "host.invite_subtitle",
         ).pack(anchor="w", padx=22, pady=(0, 14))
 
         code_box = ctk.CTkFrame(
@@ -543,11 +672,14 @@ class DeskRemoteApp(ctk.CTk):
         )
         code_box.pack(fill="x", padx=22, pady=(0, 12))
 
-        ctk.CTkLabel(
-            code_box,
-            text="CÓDIGO DE SESIÓN (GLOBAL)",
-            font=(FONT_FAMILY, 10, "bold"),
-            text_color=COLORS["text_muted"],
+        self._bind_text(
+            ctk.CTkLabel(
+                code_box,
+                text=t("host.code_label"),
+                font=(FONT_FAMILY, 10, "bold"),
+                text_color=COLORS["text_muted"],
+            ),
+            "host.code_label",
         ).pack(anchor="w", padx=14, pady=(10, 2))
 
         code_row = ctk.CTkFrame(code_box, fg_color="transparent")
@@ -582,11 +714,14 @@ class DeskRemoteApp(ctk.CTk):
         )
         pin_box.pack(fill="x", padx=22, pady=(0, 12))
 
-        ctk.CTkLabel(
-            pin_box,
-            text="PIN CRIPTOGRÁFICO SPAKE2 (8 CARACTERES)",
-            font=(FONT_FAMILY, 10, "bold"),
-            text_color=COLORS["text_muted"],
+        self._bind_text(
+            ctk.CTkLabel(
+                pin_box,
+                text=t("host.pin_label"),
+                font=(FONT_FAMILY, 10, "bold"),
+                text_color=COLORS["text_muted"],
+            ),
+            "host.pin_label",
         ).pack(anchor="w", padx=14, pady=(10, 2))
 
         pin_row = ctk.CTkFrame(pin_box, fg_color="transparent")
@@ -628,31 +763,34 @@ class DeskRemoteApp(ctk.CTk):
 
         self._host_lan_lbl = ctk.CTkLabel(
             right,
-            text="Dirección LAN alternativa: —",
+            text=t("host.lan_alt", lan="—"),
             font=(MONO_FONT, 11),
             text_color=COLORS["text_muted"],
         )
         self._host_lan_lbl.pack(anchor="w", padx=24, pady=(2, 12))
 
-        self._copy_all_btn = ctk.CTkButton(
-            right,
-            text="  Copiar Invitación Completa",
-            image=self.icons.get("copy", 16),
-            compound="left",
-            height=40,
-            corner_radius=10,
-            font=(FONT_FAMILY, 12, "bold"),
-            fg_color=COLORS["surface_alt"],
-            hover_color=COLORS["surface_hover"],
-            text_color=COLORS["text"],
-            state="disabled",
-            command=self._copy_full_invite,
+        self._copy_all_btn = self._bind_text(
+            ctk.CTkButton(
+                right,
+                text=t("host.copy_all_btn"),
+                image=self.icons.get("copy", 16),
+                compound="left",
+                height=40,
+                corner_radius=10,
+                font=(FONT_FAMILY, 12, "bold"),
+                fg_color=COLORS["surface_alt"],
+                hover_color=COLORS["surface_hover"],
+                text_color=COLORS["text"],
+                state="disabled",
+                command=self._copy_full_invite,
+            ),
+            "host.copy_all_btn",
         )
         self._copy_all_btn.pack(fill="x", padx=22, pady=(0, 12))
 
         self._endpoint_badge = ctk.CTkLabel(
             right,
-            text="El servidor se destruye automáticamente al detenerlo o cerrar la app.",
+            text=t("host.endpoint_idle"),
             font=(FONT_FAMILY, 11),
             text_color=COLORS["text_muted"],
             wraplength=310,
@@ -671,18 +809,24 @@ class DeskRemoteApp(ctk.CTk):
         hdr = ctk.CTkFrame(page, fg_color="transparent")
         hdr.pack(fill="x", padx=30, pady=(26, 14))
 
-        ctk.CTkLabel(
-            hdr,
-            text="Huésped — Conceder Acceso Remoto",
-            font=(FONT_FAMILY, 24, "bold"),
-            text_color=COLORS["text"],
+        self._bind_text(
+            ctk.CTkLabel(
+                hdr,
+                text=t("guest.title"),
+                font=(FONT_FAMILY, 24, "bold"),
+                text_color=COLORS["text"],
+            ),
+            "guest.title",
         ).pack(anchor="w")
 
-        ctk.CTkLabel(
-            hdr,
-            text="Ingresa el Código y PIN generados por el Anfitrión. No necesitas abrir puertos ni configurar tu router.",
-            font=(FONT_FAMILY, 13),
-            text_color=COLORS["text_secondary"],
+        self._bind_text(
+            ctk.CTkLabel(
+                hdr,
+                text=t("guest.subtitle"),
+                font=(FONT_FAMILY, 13),
+                text_color=COLORS["text_secondary"],
+            ),
+            "guest.subtitle",
         ).pack(anchor="w", pady=(4, 0))
 
         grid = ctk.CTkFrame(page, fg_color="transparent")
@@ -700,54 +844,69 @@ class DeskRemoteApp(ctk.CTk):
         )
         left.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
 
-        ctk.CTkLabel(
-            left,
-            text="  Unirse al Servidor del Anfitrión",
-            image=self.icons.get("monitor", 18),
-            compound="left",
-            font=(FONT_FAMILY, 15, "bold"),
-            text_color=COLORS["text"],
+        self._bind_text(
+            ctk.CTkLabel(
+                left,
+                text=t("guest.join_title"),
+                image=self.icons.get("monitor", 18),
+                compound="left",
+                font=(FONT_FAMILY, 15, "bold"),
+                text_color=COLORS["text"],
+            ),
+            "guest.join_title",
         ).pack(anchor="w", padx=22, pady=(22, 12))
 
-        ctk.CTkLabel(
-            left,
-            text="Código de Sesión (DR-... o IP:puerto)",
-            font=(FONT_FAMILY, 12),
-            text_color=COLORS["text_secondary"],
+        self._bind_text(
+            ctk.CTkLabel(
+                left,
+                text=t("guest.code_label"),
+                font=(FONT_FAMILY, 12),
+                text_color=COLORS["text_secondary"],
+            ),
+            "guest.code_label",
         ).pack(anchor="w", padx=22)
 
-        self._guest_code_entry = ctk.CTkEntry(
-            left,
-            placeholder_text="Ej: DR-AEUI-E  o  192.168.1.10:54321",
-            height=40,
-            corner_radius=10,
-            font=(MONO_FONT, 13),
-            fg_color=COLORS["surface_alt"],
-            border_color=COLORS["border"],
+        self._guest_code_entry = self._bind_placeholder(
+            ctk.CTkEntry(
+                left,
+                placeholder_text=t("guest.code_placeholder"),
+                height=40,
+                corner_radius=10,
+                font=(MONO_FONT, 13),
+                fg_color=COLORS["surface_alt"],
+                border_color=COLORS["border"],
+            ),
+            "guest.code_placeholder",
         )
         self._guest_code_entry.pack(fill="x", padx=22, pady=(4, 12))
 
-        ctk.CTkLabel(
-            left,
-            text="PIN Criptográfico (8 caracteres)",
-            font=(FONT_FAMILY, 12),
-            text_color=COLORS["text_secondary"],
+        self._bind_text(
+            ctk.CTkLabel(
+                left,
+                text=t("guest.pin_label"),
+                font=(FONT_FAMILY, 12),
+                text_color=COLORS["text_secondary"],
+            ),
+            "guest.pin_label",
         ).pack(anchor="w", padx=22)
 
-        self._guest_pin_entry = ctk.CTkEntry(
-            left,
-            placeholder_text="Ej: K7M4-P9Q2",
-            height=40,
-            corner_radius=10,
-            font=(MONO_FONT, 14, "bold"),
-            fg_color=COLORS["surface_alt"],
-            border_color=COLORS["border"],
+        self._guest_pin_entry = self._bind_placeholder(
+            ctk.CTkEntry(
+                left,
+                placeholder_text=t("guest.pin_placeholder"),
+                height=40,
+                corner_radius=10,
+                font=(MONO_FONT, 14, "bold"),
+                fg_color=COLORS["surface_alt"],
+                border_color=COLORS["border"],
+            ),
+            "guest.pin_placeholder",
         )
         self._guest_pin_entry.pack(fill="x", padx=22, pady=(4, 14))
 
         self._guest_connect_btn = ctk.CTkButton(
             left,
-            text="  Conectar y Compartir Acceso Total",
+            text=t("guest.btn_connect"),
             image=self.icons.mono("play", 15, "#FFFFFF"),
             compound="left",
             height=44,
@@ -759,30 +918,37 @@ class DeskRemoteApp(ctk.CTk):
         )
         self._guest_connect_btn.pack(fill="x", padx=22, pady=(0, 14))
 
-        ctk.CTkLabel(
-            left,
-            text="PERMISOS EN VIVO (CONTROL TOTAL POR DEFECTO)",
-            font=(FONT_FAMILY, 10, "bold"),
-            text_color=COLORS["text_muted"],
+        self._bind_text(
+            ctk.CTkLabel(
+                left,
+                text=t("guest.perms_title"),
+                font=(FONT_FAMILY, 10, "bold"),
+                text_color=COLORS["text_muted"],
+            ),
+            "guest.perms_title",
         ).pack(anchor="w", padx=22, pady=(4, 6))
 
         self._perm_vars: dict[str, ctk.BooleanVar] = {}
-        for key, label in [
-            ("allow_screen", "Transmitir pantalla"),
-            ("allow_input", "Control de ratón y teclado"),
-            ("allow_files", "Gestor de archivos completo"),
-            ("allow_shell", "Terminal remota y control del sistema"),
-            ("allow_clipboard", "Sincronización de portapapeles"),
-        ]:
+        for key in (
+            "allow_screen",
+            "allow_input",
+            "allow_files",
+            "allow_shell",
+            "allow_clipboard",
+        ):
             var = ctk.BooleanVar(value=True)
             self._perm_vars[key] = var
-            ctk.CTkSwitch(
-                left,
-                text=label,
-                variable=var,
-                font=(FONT_FAMILY, 12),
-                progress_color=COLORS["success"],
-                command=self._sync_guest_permissions,
+            label_key = f"guest.perm_{key}"
+            self._bind_text(
+                ctk.CTkSwitch(
+                    left,
+                    text=t(label_key),
+                    variable=var,
+                    font=(FONT_FAMILY, 12),
+                    progress_color=COLORS["success"],
+                    command=self._sync_guest_permissions,
+                ),
+                label_key,
             ).pack(anchor="w", padx=22, pady=3)
 
         right = ctk.CTkFrame(
@@ -805,7 +971,7 @@ class DeskRemoteApp(ctk.CTk):
 
         self._guest_status_lbl = ctk.CTkLabel(
             self._guest_banner,
-            text="Sin sesión remota activa",
+            text=t("guest.status_idle"),
             font=(FONT_FAMILY, 13, "bold"),
             text_color=COLORS["text"],
         )
@@ -813,17 +979,20 @@ class DeskRemoteApp(ctk.CTk):
 
         self._guest_fp_lbl = ctk.CTkLabel(
             self._guest_banner,
-            text="Huella de sesión E2EE: —",
+            text=t("guest.fp_idle"),
             font=(MONO_FONT, 11),
             text_color=COLORS["text_muted"],
         )
         self._guest_fp_lbl.pack(anchor="w", padx=14, pady=(0, 10))
 
-        ctk.CTkLabel(
-            right,
-            text="Registro de Auditoría y Chat E2EE",
-            font=(FONT_FAMILY, 12, "bold"),
-            text_color=COLORS["text_secondary"],
+        self._bind_text(
+            ctk.CTkLabel(
+                right,
+                text=t("guest.log_title"),
+                font=(FONT_FAMILY, 12, "bold"),
+                text_color=COLORS["text_secondary"],
+            ),
+            "guest.log_title",
         ).pack(anchor="w", padx=18, pady=(2, 4))
 
         self._guest_log = ctk.CTkTextbox(
@@ -841,28 +1010,34 @@ class DeskRemoteApp(ctk.CTk):
         chat_bar = ctk.CTkFrame(right, fg_color="transparent")
         chat_bar.pack(fill="x", padx=18, pady=(0, 14))
 
-        self._guest_chat_entry = ctk.CTkEntry(
-            chat_bar,
-            placeholder_text="Responder al anfitrión...",
-            height=34,
-            corner_radius=8,
-            fg_color=COLORS["surface_alt"],
-            border_color=COLORS["border"],
+        self._guest_chat_entry = self._bind_placeholder(
+            ctk.CTkEntry(
+                chat_bar,
+                placeholder_text=t("guest.chat_placeholder"),
+                height=34,
+                corner_radius=8,
+                fg_color=COLORS["surface_alt"],
+                border_color=COLORS["border"],
+            ),
+            "guest.chat_placeholder",
         )
         self._guest_chat_entry.pack(side="left", fill="x", expand=True, padx=(0, 6))
         self._guest_chat_entry.bind("<Return>", self._guest_send_chat)
 
-        ctk.CTkButton(
-            chat_bar,
-            text="Enviar",
-            width=74,
-            height=34,
-            corner_radius=8,
-            font=(FONT_FAMILY, 12, "bold"),
-            fg_color=COLORS["surface_hover"],
-            hover_color=COLORS["accent"],
-            text_color=COLORS["text"],
-            command=self._guest_send_chat,
+        self._bind_text(
+            ctk.CTkButton(
+                chat_bar,
+                text=t("guest.btn_send"),
+                width=74,
+                height=34,
+                corner_radius=8,
+                font=(FONT_FAMILY, 12, "bold"),
+                fg_color=COLORS["surface_hover"],
+                hover_color=COLORS["accent"],
+                text_color=COLORS["text"],
+                command=self._guest_send_chat,
+            ),
+            "guest.btn_send",
         ).pack(side="right")
 
         return page
@@ -877,18 +1052,24 @@ class DeskRemoteApp(ctk.CTk):
         hdr = ctk.CTkFrame(page, fg_color="transparent")
         hdr.pack(fill="x", padx=30, pady=(26, 14))
 
-        ctk.CTkLabel(
-            hdr,
-            text="Conexión Directa (Modo Clásico)",
-            font=(FONT_FAMILY, 24, "bold"),
-            text_color=COLORS["text"],
+        self._bind_text(
+            ctk.CTkLabel(
+                hdr,
+                text=t("direct.title"),
+                font=(FONT_FAMILY, 24, "bold"),
+                text_color=COLORS["text"],
+            ),
+            "direct.title",
         ).pack(anchor="w")
 
-        ctk.CTkLabel(
-            hdr,
-            text="Modo alternativo: el Huésped expone un servidor temporal con aprobación TOFU y el Anfitrión se conecta directamente.",
-            font=(FONT_FAMILY, 13),
-            text_color=COLORS["text_secondary"],
+        self._bind_text(
+            ctk.CTkLabel(
+                hdr,
+                text=t("direct.subtitle"),
+                font=(FONT_FAMILY, 13),
+                text_color=COLORS["text_secondary"],
+            ),
+            "direct.subtitle",
         ).pack(anchor="w", pady=(4, 0))
 
         grid = ctk.CTkFrame(page, fg_color="transparent")
@@ -905,40 +1086,49 @@ class DeskRemoteApp(ctk.CTk):
         )
         c1.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
 
-        ctk.CTkLabel(
-            c1,
-            text="  Conectar como Anfitrión",
-            image=self.icons.get("link", 18),
-            compound="left",
-            font=(FONT_FAMILY, 15, "bold"),
-            text_color=COLORS["text"],
+        self._bind_text(
+            ctk.CTkLabel(
+                c1,
+                text=t("direct.host_card_title"),
+                image=self.icons.get("link", 18),
+                compound="left",
+                font=(FONT_FAMILY, 15, "bold"),
+                text_color=COLORS["text"],
+            ),
+            "direct.host_card_title",
         ).pack(anchor="w", padx=22, pady=(22, 12))
 
-        self._direct_code = ctk.CTkEntry(
-            c1,
-            placeholder_text="Código DR-... o IP:puerto del Huésped",
-            height=40,
-            corner_radius=10,
-            font=(MONO_FONT, 12),
-            fg_color=COLORS["surface_alt"],
-            border_color=COLORS["border"],
+        self._direct_code = self._bind_placeholder(
+            ctk.CTkEntry(
+                c1,
+                placeholder_text=t("direct.code_placeholder"),
+                height=40,
+                corner_radius=10,
+                font=(MONO_FONT, 12),
+                fg_color=COLORS["surface_alt"],
+                border_color=COLORS["border"],
+            ),
+            "direct.code_placeholder",
         )
         self._direct_code.pack(fill="x", padx=22, pady=(0, 10))
 
-        self._direct_pin = ctk.CTkEntry(
-            c1,
-            placeholder_text="PIN E2EE (Ej: K7M4-P9Q2)",
-            height=40,
-            corner_radius=10,
-            font=(MONO_FONT, 13, "bold"),
-            fg_color=COLORS["surface_alt"],
-            border_color=COLORS["border"],
+        self._direct_pin = self._bind_placeholder(
+            ctk.CTkEntry(
+                c1,
+                placeholder_text=t("direct.pin_placeholder"),
+                height=40,
+                corner_radius=10,
+                font=(MONO_FONT, 13, "bold"),
+                fg_color=COLORS["surface_alt"],
+                border_color=COLORS["border"],
+            ),
+            "direct.pin_placeholder",
         )
         self._direct_pin.pack(fill="x", padx=22, pady=(0, 14))
 
         self._direct_btn = ctk.CTkButton(
             c1,
-            text="  Conectar y Controlar",
+            text=t("direct.btn_connect"),
             image=self.icons.mono("play", 15, "#FFFFFF"),
             compound="left",
             height=42,
@@ -959,35 +1149,142 @@ class DeskRemoteApp(ctk.CTk):
         )
         c2.grid(row=0, column=1, sticky="nsew", padx=(10, 0))
 
-        ctk.CTkLabel(
-            c2,
-            text="  Escuchar como Huésped",
-            image=self.icons.get("server", 18),
-            compound="left",
-            font=(FONT_FAMILY, 15, "bold"),
-            text_color=COLORS["text"],
+        self._bind_text(
+            ctk.CTkLabel(
+                c2,
+                text=t("direct.guest_card_title"),
+                image=self.icons.get("server", 18),
+                compound="left",
+                font=(FONT_FAMILY, 15, "bold"),
+                text_color=COLORS["text"],
+            ),
+            "direct.guest_card_title",
         ).pack(anchor="w", padx=22, pady=(22, 10))
 
-        ctk.CTkLabel(
-            c2,
-            text="Inicia un servidor temporal aquí para que un Anfitrión se conecte directamente a este equipo (requerirá tu aprobación).",
-            font=(FONT_FAMILY, 12),
-            text_color=COLORS["text_secondary"],
-            wraplength=310,
-            justify="left",
+        self._bind_text(
+            ctk.CTkLabel(
+                c2,
+                text=t("direct.guest_card_desc"),
+                font=(FONT_FAMILY, 12),
+                text_color=COLORS["text_secondary"],
+                wraplength=310,
+                justify="left",
+            ),
+            "direct.guest_card_desc",
         ).pack(anchor="w", padx=22, pady=(0, 12))
 
-        self._guest_srv_info = ctk.CTkLabel(
+        code_box = ctk.CTkFrame(
             c2,
-            text="Código: —   |   PIN: —",
-            font=(MONO_FONT, 12, "bold"),
+            fg_color=COLORS["surface_alt"],
+            corner_radius=12,
+            border_width=1,
+            border_color=COLORS["border"],
+        )
+        code_box.pack(fill="x", padx=22, pady=(0, 10))
+
+        self._bind_text(
+            ctk.CTkLabel(
+                code_box,
+                text=t("host.code_label"),
+                font=(FONT_FAMILY, 10, "bold"),
+                text_color=COLORS["text_muted"],
+            ),
+            "host.code_label",
+        ).pack(anchor="w", padx=14, pady=(10, 2))
+
+        code_row = ctk.CTkFrame(code_box, fg_color="transparent")
+        code_row.pack(fill="x", padx=14, pady=(0, 10))
+
+        self._guest_srv_code_lbl = ctk.CTkLabel(
+            code_row,
+            text="DR-••••-••••",
+            anchor="w",
+            font=(MONO_FONT, 13, "bold"),
             text_color=COLORS["text"],
         )
-        self._guest_srv_info.pack(anchor="w", padx=22, pady=(0, 14))
+        self._guest_srv_code_lbl.pack(side="left", fill="x", expand=True, padx=(0, 8))
+
+        self._guest_copy_code_btn = ctk.CTkButton(
+            code_row,
+            text="",
+            image=self.icons.get("copy", 16),
+            width=34,
+            height=34,
+            corner_radius=8,
+            fg_color=COLORS["surface"],
+            hover_color=COLORS["surface_hover"],
+            state="disabled",
+            command=self._copy_guest_code,
+        )
+        self._guest_copy_code_btn.pack(side="right")
+
+        pin_box = ctk.CTkFrame(
+            c2,
+            fg_color=COLORS["surface_alt"],
+            corner_radius=12,
+            border_width=1,
+            border_color=COLORS["border"],
+        )
+        pin_box.pack(fill="x", padx=22, pady=(0, 10))
+
+        self._bind_text(
+            ctk.CTkLabel(
+                pin_box,
+                text=t("host.pin_label"),
+                font=(FONT_FAMILY, 10, "bold"),
+                text_color=COLORS["text_muted"],
+            ),
+            "host.pin_label",
+        ).pack(anchor="w", padx=14, pady=(10, 2))
+
+        pin_row = ctk.CTkFrame(pin_box, fg_color="transparent")
+        pin_row.pack(fill="x", padx=14, pady=(0, 10))
+
+        self._guest_srv_pin_lbl = ctk.CTkLabel(
+            pin_row,
+            text="••••-••••",
+            anchor="w",
+            font=(MONO_FONT, 18, "bold"),
+            text_color=COLORS["accent"],
+        )
+        self._guest_srv_pin_lbl.pack(side="left", fill="x", expand=True, padx=(0, 8))
+
+        self._guest_copy_pin_btn = ctk.CTkButton(
+            pin_row,
+            text="",
+            image=self.icons.get("copy", 16),
+            width=34,
+            height=34,
+            corner_radius=8,
+            fg_color=COLORS["surface"],
+            hover_color=COLORS["surface_hover"],
+            state="disabled",
+            command=self._copy_guest_pin,
+        )
+        self._guest_copy_pin_btn.pack(side="right")
+
+        self._guest_copy_all_btn = self._bind_text(
+            ctk.CTkButton(
+                c2,
+                text=t("host.copy_all_btn"),
+                image=self.icons.get("copy", 16),
+                compound="left",
+                height=38,
+                corner_radius=10,
+                font=(FONT_FAMILY, 12, "bold"),
+                fg_color=COLORS["surface_alt"],
+                hover_color=COLORS["surface_hover"],
+                text_color=COLORS["text"],
+                state="disabled",
+                command=self._copy_guest_invite,
+            ),
+            "host.copy_all_btn",
+        )
+        self._guest_copy_all_btn.pack(fill="x", padx=22, pady=(0, 10))
 
         self._guest_listen_btn = ctk.CTkButton(
             c2,
-            text="  Abrir Escucha Temporal",
+            text=t("direct.btn_listen_start"),
             image=self.icons.get("wifi", 15),
             compound="left",
             height=42,
@@ -998,7 +1295,15 @@ class DeskRemoteApp(ctk.CTk):
             text_color=COLORS["text"],
             command=self._toggle_guest_listener,
         )
-        self._guest_listen_btn.pack(fill="x", padx=22, pady=(0, 22))
+        self._guest_listen_btn.pack(fill="x", padx=22, pady=(0, 8))
+
+        self._guest_copy_feedback_lbl = ctk.CTkLabel(
+            c2,
+            text="",
+            font=(FONT_FAMILY, 11),
+            text_color=COLORS["success"],
+        )
+        self._guest_copy_feedback_lbl.pack(anchor="w", padx=24, pady=(0, 14))
         return page
 
     # ------------------------------------------------------------------
@@ -1011,25 +1316,31 @@ class DeskRemoteApp(ctk.CTk):
         hdr = ctk.CTkFrame(page, fg_color="transparent")
         hdr.pack(fill="x", padx=30, pady=(22, 10))
 
-        ctk.CTkLabel(
-            hdr,
-            text="Seguridad E2EE, Confianza (TOFU) y Red",
-            font=(FONT_FAMILY, 22, "bold"),
-            text_color=COLORS["text"],
+        self._bind_text(
+            ctk.CTkLabel(
+                hdr,
+                text=t("security.title"),
+                font=(FONT_FAMILY, 22, "bold"),
+                text_color=COLORS["text"],
+            ),
+            "security.title",
         ).pack(side="left")
 
-        ctk.CTkButton(
-            hdr,
-            text="  Abrir Logs de Auditoría",
-            image=self.icons.get("folder", 15),
-            compound="left",
-            height=34,
-            corner_radius=8,
-            font=(FONT_FAMILY, 12),
-            fg_color=COLORS["surface"],
-            hover_color=COLORS["surface_hover"],
-            text_color=COLORS["text"],
-            command=self._open_audit_folder,
+        self._bind_text(
+            ctk.CTkButton(
+                hdr,
+                text=t("security.btn_audit_logs"),
+                image=self.icons.get("folder", 15),
+                compound="left",
+                height=34,
+                corner_radius=8,
+                font=(FONT_FAMILY, 12),
+                fg_color=COLORS["surface"],
+                hover_color=COLORS["surface_hover"],
+                text_color=COLORS["text"],
+                command=self._open_audit_folder,
+            ),
+            "security.btn_audit_logs",
         ).pack(side="right")
 
         card = ctk.CTkFrame(
@@ -1041,65 +1352,95 @@ class DeskRemoteApp(ctk.CTk):
         )
         card.pack(fill="x", padx=30, pady=(0, 12))
 
-        specs = [
-            ("Suite Criptográfica", "SPAKE2 (P-256 RFC 9382) + scrypt + X25519 + Ed25519 + AES-256-GCM"),
-            ("Identidad Ed25519 Local", f"{self.identity.fingerprint} (protegida con DPAPI en Windows)"),
-            ("Anti-Fuerza Bruta", f"Auto-rotación tras {MAX_AUTH_FAILURES} fallos • Modo sesión única"),
+        specs: list[tuple[str, str | None, str, dict[str, Any]]] = [
+            (
+                "security.spec_suite_k",
+                None,
+                "SPAKE2 (P-256 RFC 9382) + scrypt + X25519 + Ed25519 + AES-256-GCM",
+                {},
+            ),
+            (
+                "security.spec_id_k",
+                "security.spec_id_v",
+                "",
+                {"fp": self.identity.fingerprint},
+            ),
+            (
+                "security.spec_brute_k",
+                "security.spec_brute_v",
+                "",
+                {"max_failures": MAX_AUTH_FAILURES},
+            ),
         ]
-        for k, v in specs:
+        for k_key, v_key, static_v, kw in specs:
             row = ctk.CTkFrame(card, fg_color="transparent")
             row.pack(fill="x", padx=18, pady=4)
-            ctk.CTkLabel(
-                row,
-                text=k,
-                width=185,
-                anchor="w",
-                font=(FONT_FAMILY, 12, "bold"),
-                text_color=COLORS["text_secondary"],
+            self._bind_text(
+                ctk.CTkLabel(
+                    row,
+                    text=t(k_key),
+                    width=185,
+                    anchor="w",
+                    font=(FONT_FAMILY, 12, "bold"),
+                    text_color=COLORS["text_secondary"],
+                ),
+                k_key,
             ).pack(side="left")
-            ctk.CTkLabel(
+            val_lbl = ctk.CTkLabel(
                 row,
-                text=v,
+                text=t(v_key, **kw) if v_key else static_v,
                 anchor="w",
                 font=(MONO_FONT, 11),
                 text_color=COLORS["text"],
-            ).pack(side="left", fill="x", expand=True)
+            )
+            if v_key:
+                self._bind_text(val_lbl, v_key, **kw)
+            val_lbl.pack(side="left", fill="x", expand=True)
 
         bore_row = ctk.CTkFrame(card, fg_color="transparent")
         bore_row.pack(fill="x", padx=18, pady=(6, 14))
 
-        self._bore_host_entry = ctk.CTkEntry(
-            bore_row,
-            placeholder_text="Servidor Bore (por defecto: bore.pub)",
-            height=34,
-            corner_radius=8,
-            fg_color=COLORS["surface_alt"],
-            border_color=COLORS["border"],
+        self._bore_host_entry = self._bind_placeholder(
+            ctk.CTkEntry(
+                bore_row,
+                placeholder_text=t("security.bore_host_placeholder"),
+                height=34,
+                corner_radius=8,
+                fg_color=COLORS["surface_alt"],
+                border_color=COLORS["border"],
+            ),
+            "security.bore_host_placeholder",
         )
         self._bore_host_entry.insert(0, BORE_DEFAULT_SERVER)
         self._bore_host_entry.pack(side="left", fill="x", expand=True, padx=(0, 8))
 
-        self._bore_secret_entry = ctk.CTkEntry(
-            bore_row,
-            placeholder_text="Secreto opcional (servidor propio)",
-            show="•",
-            height=34,
-            width=210,
-            corner_radius=8,
-            fg_color=COLORS["surface_alt"],
-            border_color=COLORS["border"],
+        self._bore_secret_entry = self._bind_placeholder(
+            ctk.CTkEntry(
+                bore_row,
+                placeholder_text=t("security.bore_secret_placeholder"),
+                show="•",
+                height=34,
+                width=210,
+                corner_radius=8,
+                fg_color=COLORS["surface_alt"],
+                border_color=COLORS["border"],
+            ),
+            "security.bore_secret_placeholder",
         )
         self._bore_secret_entry.pack(side="left", padx=(0, 8))
 
-        ctk.CTkButton(
-            bore_row,
-            text="Aplicar",
-            width=84,
-            height=34,
-            corner_radius=8,
-            fg_color=COLORS["accent"],
-            hover_color=COLORS["accent_hover"],
-            command=self._apply_bore_settings,
+        self._bind_text(
+            ctk.CTkButton(
+                bore_row,
+                text=t("security.btn_apply"),
+                width=84,
+                height=34,
+                corner_radius=8,
+                fg_color=COLORS["accent"],
+                hover_color=COLORS["accent_hover"],
+                command=self._apply_bore_settings,
+            ),
+            "security.btn_apply",
         ).pack(side="right")
 
         # Bottom split: TOFU Trusted Peers + Security Log
@@ -1111,7 +1452,7 @@ class DeskRemoteApp(ctk.CTk):
 
         self._tofu_list = ctk.CTkScrollableFrame(
             split,
-            label_text="Equipos de Confianza (TOFU)",
+            label_text=t("security.tofu_title"),
             label_font=(FONT_FAMILY, 12, "bold"),
             fg_color=COLORS["surface"],
             corner_radius=12,
@@ -1144,7 +1485,7 @@ class DeskRemoteApp(ctk.CTk):
         if not peers:
             ctk.CTkLabel(
                 self._tofu_list,
-                text="Aún no hay equipos guardados en el almacén TOFU.",
+                text=t("security.tofu_empty"),
                 font=(FONT_FAMILY, 11),
                 text_color=COLORS["text_muted"],
             ).pack(pady=18)
@@ -1171,7 +1512,7 @@ class DeskRemoteApp(ctk.CTk):
             ).pack(anchor="w")
             ctk.CTkButton(
                 row,
-                text="Revocar",
+                text=t("security.btn_revoke"),
                 width=68,
                 height=26,
                 corner_radius=6,
@@ -1185,7 +1526,7 @@ class DeskRemoteApp(ctk.CTk):
     def _revoke_trusted_peer(self, fingerprint: str) -> None:
         if self.trust_store.revoke_peer(fingerprint):
             self.audit.record("TOFU", f"Confianza revocada para identidad {fingerprint}")
-            self._log_security(f"Confianza TOFU revocada: {fingerprint}")
+            self._log_security(t("log.tofu_revoked", fp=fingerprint))
             self._refresh_tofu_list()
 
     def _open_audit_folder(self) -> None:
@@ -1197,7 +1538,10 @@ class DeskRemoteApp(ctk.CTk):
                 opener = "open" if platform.system() == "Darwin" else "xdg-open"
                 subprocess.Popen([opener, str(AUDIT_LOG_DIR)])
         except Exception as exc:
-            messagebox.showinfo("Auditoría", f"Logs en: {AUDIT_LOG_DIR}\n({exc})")
+            messagebox.showinfo(
+                t("security.audit_dialog_title"),
+                t("security.audit_dialog_msg", path=AUDIT_LOG_DIR, err=exc),
+            )
 
     # ------------------------------------------------------------------
     # Interactive TOFU Approval Helper (Thread-safe)
@@ -1267,16 +1611,146 @@ class DeskRemoteApp(ctk.CTk):
         self._is_dark = not self._is_dark
         ctk.set_appearance_mode("dark" if self._is_dark else "light")
         self._theme_btn.configure(
-            text="  Modo Claro" if self._is_dark else "  Modo Oscuro",
+            text=t("sidebar.theme_light") if self._is_dark else t("sidebar.theme_dark"),
             image=self.icons.get("sun" if self._is_dark else "moon", 16),
         )
+
+    def _on_tunnel_mode_change(self, label: str) -> None:
+        self._selected_tunnel_mode = _tunnel_options_map().get(label, "auto")
+
+    def _update_lang_indicator(self) -> None:
+        is_es = get_language() == "es"
+        self._lang_es_lbl.configure(
+            font=(FONT_FAMILY, 11, "bold") if is_es else (FONT_FAMILY, 11),
+            text_color=COLORS["accent"] if is_es else COLORS["text_muted"],
+        )
+        self._lang_en_lbl.configure(
+            font=(FONT_FAMILY, 11, "bold") if not is_es else (FONT_FAMILY, 11),
+            text_color=COLORS["accent"] if not is_es else COLORS["text_muted"],
+        )
+
+    def _toggle_language(self) -> None:
+        next_lang = "en" if get_language() == "es" else "es"
+        set_language(next_lang, persist=True)
+        self._apply_language()
+
+    def _apply_language(self) -> None:
+        """Refresh all UI texts in-place without recreating widgets or disrupting sessions."""
+        self.title(t("app.title", app_name=APP_NAME))
+
+        for refresh_fn in self._i18n_bindings:
+            try:
+                refresh_fn()
+            except Exception:
+                pass
+
+        self._update_lang_indicator()
+        self._theme_btn.configure(
+            text=t("sidebar.theme_light") if self._is_dark else t("sidebar.theme_dark")
+        )
+
+        # Tunnel selector (preserve active internal mode)
+        tunnel_values = list(_tunnel_options_map().keys())
+        self._tunnel_menu.configure(values=tunnel_values)
+        self._tunnel_var.set(_tunnel_label(self._selected_tunnel_mode))
+
+        # Host dynamic labels & button
+        if self._host_state == "idle":
+            self._host_start_btn.configure(text=t("host.btn_start"))
+            self._host_status_lbl.configure(text=t("host.status_idle"))
+            self._host_lan_lbl.configure(text=t("host.lan_alt", lan="—"))
+            self._endpoint_badge.configure(text=t("host.endpoint_idle"))
+        elif self._host_state == "starting":
+            self._host_start_btn.configure(text=t("host.btn_starting"))
+            self._host_status_lbl.configure(text=t("host.status_starting"))
+        elif self._host_state == "stopped":
+            self._host_start_btn.configure(text=t("host.btn_start"))
+            self._host_status_lbl.configure(text=t("host.status_stopped"))
+            self._host_lan_lbl.configure(text=t("host.lan_alt", lan="—"))
+            self._endpoint_badge.configure(text=t("host.endpoint_idle"))
+        elif self._host_state == "running" and self._active_server_info is not None:
+            info = self._active_server_info
+            scope = (
+                t("host.scope_global")
+                if info.endpoint.is_internet
+                else t("host.scope_lan")
+            )
+            self._host_start_btn.configure(text=t("host.btn_stop"))
+            self._host_status_lbl.configure(
+                text=t("host.status_ready", scope=scope, detail=info.endpoint.detail)
+            )
+            self._host_lan_lbl.configure(text=t("host.lan_alt", lan=info.lan_code))
+            self._endpoint_badge.configure(
+                text=t(
+                    "host.endpoint_active",
+                    strategy=info.endpoint.strategy.upper(),
+                    port=info.local_port,
+                )
+            )
+        else:
+            self._host_start_btn.configure(
+                text=t("host.btn_stop")
+                if (self._host_server and self._host_server.is_running)
+                else t("host.btn_start")
+            )
+
+        # Guest dynamic labels & button
+        if self._guest_state == "idle":
+            self._guest_connect_btn.configure(text=t("guest.btn_connect"))
+            self._guest_status_lbl.configure(text=t("guest.status_idle"))
+            self._guest_fp_lbl.configure(text=t("guest.fp_idle"))
+        elif self._guest_state == "connecting":
+            self._guest_connect_btn.configure(text=t("guest.btn_verifying"))
+            self._guest_status_lbl.configure(text=t("guest.status_negotiating"))
+        elif self._guest_state == "active":
+            self._guest_connect_btn.configure(text=t("guest.btn_disconnect"))
+            if self._guest_peer_name:
+                self._guest_status_lbl.configure(
+                    text=t("guest.status_active", peer=self._guest_peer_name)
+                )
+            if self._guest_session_fp:
+                self._guest_fp_lbl.configure(
+                    text=t("guest.fp_verified", fp=self._guest_session_fp)
+                )
+        else:
+            self._guest_connect_btn.configure(text=t("guest.btn_connect"))
+
+        # Direct page dynamic labels & buttons
+        self._direct_btn.configure(
+            text=t("direct.btn_connecting")
+            if self._direct_connecting
+            else t("direct.btn_connect")
+        )
+        if self._guest_copy_feedback_key:
+            self._guest_copy_feedback_lbl.configure(text=t(self._guest_copy_feedback_key))
+        if self._guest_listener_state == "starting":
+            self._guest_listen_btn.configure(text=t("direct.btn_listen_starting"))
+        elif self._guest_listener_state == "running":
+            self._guest_listen_btn.configure(text=t("direct.btn_listen_stop"))
+        else:
+            self._guest_listen_btn.configure(text=t("direct.btn_listen_start"))
+
+        # Security TOFU frame label + list rows
+        self._tofu_list.configure(label_text=t("security.tofu_title"))
+        self._refresh_tofu_list()
+
+        # Propagate live language update to any open RemoteControlWindow
+        alive_windows: list[RemoteControlWindow] = []
+        for win in list(self._remote_windows):
+            try:
+                if win.winfo_exists():
+                    win.refresh_language()
+                    alive_windows.append(win)
+            except Exception:
+                pass
+        self._remote_windows = alive_windows
 
     def _apply_bore_settings(self) -> None:
         h = self._bore_host_entry.get().strip() or BORE_DEFAULT_SERVER
         s = self._bore_secret_entry.get().strip() or None
         self._custom_bore_host = h
         self._custom_bore_secret = s
-        self._log_security(f"Servidor de túnel Bore actualizado: {h}")
+        self._log_security(t("log.bore_updated", host=h))
 
     def _log_security(self, msg: str) -> None:
         stamp = time.strftime("%H:%M:%S")
@@ -1300,10 +1774,12 @@ class DeskRemoteApp(ctk.CTk):
             self._stop_host_server()
             return
 
-        mode = TUNNEL_OPTIONS.get(self._tunnel_var.get(), "auto")
-        self._host_start_btn.configure(state="disabled", text="  Iniciando servidor temporal...")
+        mode = _tunnel_options_map().get(self._tunnel_var.get(), self._selected_tunnel_mode)
+        self._selected_tunnel_mode = mode
+        self._host_state = "starting"
+        self._host_start_btn.configure(state="disabled", text=t("host.btn_starting"))
         self._host_status_lbl.configure(
-            text="Creando servidor temporal y negociando túnel WAN...",
+            text=t("host.status_starting"),
             text_color=COLORS["info"],
         )
 
@@ -1312,7 +1788,7 @@ class DeskRemoteApp(ctk.CTk):
                 identity=self.identity,
                 local_role=ROLE_HOST,
                 on_approve_peer=lambda info, ip: self._prompt_peer_approval_blocking(
-                    info, ip, "Un equipo Huésped solicita conectarse a tu Servidor Temporal:"
+                    info, ip, t("approval.dir_host_incoming")
                 ),
                 on_connected=lambda ch: self.after(0, lambda: self._open_host_studio(ch)),
                 on_auth_error=lambda err: self._on_host_auth_error(err),
@@ -1339,82 +1815,95 @@ class DeskRemoteApp(ctk.CTk):
         threading.Thread(target=_worker, name="HostServerStart", daemon=True).start()
 
     def _on_host_server_ready(self, info: ActiveServerInfo) -> None:
+        self._host_state = "running"
         self._host_code_lbl.configure(text=info.session_code)
         self._host_pin_lbl.configure(text=info.pin)
-        self._host_lan_lbl.configure(text=f"Dirección LAN alternativa: {info.lan_code}")
+        self._host_lan_lbl.configure(text=t("host.lan_alt", lan=info.lan_code))
         self._copy_all_btn.configure(state="normal")
         self._rotate_pin_btn.configure(state="normal")
 
         color = COLORS["success"] if info.endpoint.is_internet else COLORS["warning"]
-        scope = "ACCESO GLOBAL ACTIVO" if info.endpoint.is_internet else "MODO RED LOCAL (LAN)"
+        scope = t("host.scope_global") if info.endpoint.is_internet else t("host.scope_lan")
         self._host_status_lbl.configure(
-            text=f"{scope} — {info.endpoint.detail}\nEsperando conexión SPAKE2 + E2EE del Huésped...",
+            text=t("host.status_ready", scope=scope, detail=info.endpoint.detail),
             text_color=color,
         )
         self._endpoint_badge.configure(
-            text=f"Estrategia: {info.endpoint.strategy.upper()} • Sesión única • Puerto local: {info.local_port}"
+            text=t(
+                "host.endpoint_active",
+                strategy=info.endpoint.strategy.upper(),
+                port=info.local_port,
+            )
         )
         self._host_start_btn.configure(
             state="normal",
-            text="  Detener Servidor Temporal",
+            text=t("host.btn_stop"),
             image=self.icons.mono("stop", 15, "#FFFFFF"),
             fg_color=COLORS["danger"],
             hover_color=COLORS["danger_hover"],
         )
         self._log_security(
-            f"Servidor temporal iniciado ({info.endpoint.strategy}): {info.session_code} | LAN {info.lan_code}"
+            t(
+                "log.host_started",
+                strategy=info.endpoint.strategy,
+                code=info.session_code,
+                lan=info.lan_code,
+            )
         )
 
     def _on_host_pin_rotated(self, new_pin: str, reason: str) -> None:
         self._host_pin_lbl.configure(text=new_pin)
         self._host_status_lbl.configure(
-            text=f"PIN rotado automáticamente ({reason}). Comparte el nuevo PIN.",
+            text=t("host.status_pin_rotated", reason=reason),
             text_color=COLORS["warning"],
         )
-        self._log_security(f"PIN rotado: {reason}")
+        self._log_security(t("log.pin_rotated", reason=reason))
 
     def _manual_rotate_pin(self) -> None:
         if self._host_server and self._host_server.is_running:
-            self._host_server.rotate_pin("Rotación manual por el anfitrión")
+            self._host_server.rotate_pin(t("host.pin_rotate_manual"))
 
     def _on_host_server_failed(self, err: str) -> None:
+        self._host_state = "error"
         self._host_status_lbl.configure(
-            text=f"No se pudo iniciar: {err}", text_color=COLORS["danger"]
+            text=t("host.status_failed", err=err), text_color=COLORS["danger"]
         )
         self._host_start_btn.configure(
             state="normal",
-            text="  Iniciar Servidor Temporal",
+            text=t("host.btn_start"),
             image=self.icons.mono("play", 16, "#FFFFFF"),
             fg_color=COLORS["accent"],
             hover_color=COLORS["accent_hover"],
         )
-        self._log_security(f"Error iniciando servidor temporal: {err}")
+        self._log_security(t("log.host_start_err", err=err))
 
     def _stop_host_server(self) -> None:
         if self._host_server:
             self._host_server.stop()
             self._host_server = None
         self._active_server_info = None
+        self._host_state = "stopped"
         self._host_code_lbl.configure(text="DR-••••-••••")
         self._host_pin_lbl.configure(text="••••-••••")
-        self._host_lan_lbl.configure(text="Dirección LAN alternativa: —")
+        self._host_lan_lbl.configure(text=t("host.lan_alt", lan="—"))
         self._copy_all_btn.configure(state="disabled")
         self._rotate_pin_btn.configure(state="disabled")
         self._host_status_lbl.configure(
-            text="Servidor temporal detenido y destruido.",
+            text=t("host.status_stopped"),
             text_color=COLORS["text_secondary"],
         )
+        self._endpoint_badge.configure(text=t("host.endpoint_idle"))
         self._host_start_btn.configure(
             state="normal",
-            text="  Iniciar Servidor Temporal",
+            text=t("host.btn_start"),
             image=self.icons.mono("play", 16, "#FFFFFF"),
             fg_color=COLORS["accent"],
             hover_color=COLORS["accent_hover"],
         )
-        self._log_security("Servidor temporal del anfitrión detenido.")
+        self._log_security(t("log.host_stopped"))
 
     def _on_host_auth_error(self, err: str) -> None:
-        self._log_security(f"Conexión rechazada (seguridad E2EE): {err}")
+        self._log_security(t("log.host_auth_rejected", err=err))
         self.after(
             0,
             lambda: self._host_status_lbl.configure(text=err, text_color=COLORS["warning"]),
@@ -1422,19 +1911,22 @@ class DeskRemoteApp(ctk.CTk):
 
     def _open_host_studio(self, channel: SecureChannel) -> None:
         self._log_security(
-            f"Sesión E2EE v2 aprobada con '{channel.info.peer_name}' "
-            f"[{channel.info.session_fingerprint}]"
+            t(
+                "log.session_approved",
+                peer=channel.info.peer_name,
+                fp=channel.info.session_fingerprint,
+            )
         )
         self._host_status_lbl.configure(
-            text=f"Conectado con {channel.info.peer_name} (E2EE Verificado • Sesión única).",
+            text=t("host.status_connected", peer=channel.info.peer_name),
             text_color=COLORS["success"],
         )
 
         def _on_studio_closed() -> None:
-            self._log_security(f"Sesión cerrada con '{channel.info.peer_name}'.")
+            self._log_security(t("log.session_closed", peer=channel.info.peer_name))
             if self._host_server and self._host_server.is_running:
                 self._host_server.release_session_slot()
-                self._host_server.rotate_pin("Sesión anterior finalizada")
+                self._host_server.rotate_pin(t("host.pin_rotate_ended"))
 
         win = RemoteControlWindow(
             self,
@@ -1448,25 +1940,25 @@ class DeskRemoteApp(ctk.CTk):
     def _copy_host_code(self) -> None:
         if self._active_server_info:
             pyperclip.copy(self._active_server_info.session_code)
-            self._host_status_lbl.configure(text="Código de sesión copiado al portapapeles.")
+            self._host_status_lbl.configure(text=t("host.status_copied_code"))
 
     def _copy_host_pin(self) -> None:
         if self._active_server_info:
             pyperclip.copy(self._active_server_info.pin)
-            self._host_status_lbl.configure(text="PIN criptográfico copiado al portapapeles.")
+            self._host_status_lbl.configure(text=t("host.status_copied_pin"))
 
     def _copy_full_invite(self) -> None:
         if not self._active_server_info:
             return
         i = self._active_server_info
-        text = (
-            f"Invitación DeskRemote (E2EE v2)\n"
-            f"Código de Sesión: {i.session_code}\n"
-            f"PIN de Acceso: {i.pin}\n"
-            f"Alternativa LAN: {i.lan_code}"
+        text = t(
+            "host.invite_clipboard",
+            code=i.session_code,
+            pin=i.pin,
+            lan=i.lan_code,
         )
         pyperclip.copy(text)
-        self._host_status_lbl.configure(text="Invitación completa copiada al portapapeles.")
+        self._host_status_lbl.configure(text=t("host.status_copied_invite"))
 
     # ------------------------------------------------------------------
     # Guest Outbound Connection Flow (with TOFU Approval)
@@ -1474,7 +1966,7 @@ class DeskRemoteApp(ctk.CTk):
 
     def _toggle_guest_connection(self) -> None:
         if self._guest_agent is not None:
-            self._guest_agent.stop("Acceso revocado por el usuario huésped.")
+            self._guest_agent.stop(t("guest.revoked_reason"))
             self._guest_agent = None
             return
 
@@ -1482,14 +1974,15 @@ class DeskRemoteApp(ctk.CTk):
         pin = self._guest_pin_entry.get().strip()
         if not code or not pin:
             messagebox.showwarning(
-                "Datos requeridos",
-                "Ingresa el Código de Sesión y el PIN proporcionados por el Anfitrión.",
+                t("guest.missing_fields_title"),
+                t("guest.missing_fields_msg"),
             )
             return
 
-        self._guest_connect_btn.configure(state="disabled", text="  Verificando SPAKE2 + E2EE...")
+        self._guest_state = "connecting"
+        self._guest_connect_btn.configure(state="disabled", text=t("guest.btn_verifying"))
         self._guest_status_lbl.configure(
-            text="Negociando SPAKE2 (P-256) + X25519...",
+            text=t("guest.status_negotiating"),
             text_color=COLORS["info"],
         )
 
@@ -1504,23 +1997,21 @@ class DeskRemoteApp(ctk.CTk):
                 approved = self._prompt_peer_approval_blocking(
                     channel.info,
                     code,
-                    "Confirma conceder acceso remoto a este equipo Anfitrión:",
+                    t("approval.dir_guest_outbound"),
                 )
                 if not approved:
                     try:
                         send_json(
                             channel,
                             PacketType.DISCONNECT,
-                            {"reason": "El huésped rechazó la sesión tras revisar la identidad."},
+                            {"reason": t("guest.rejected_reason")},
                         )
                     except Exception:
                         pass
                     channel.close()
                     self.after(
                         0,
-                        lambda: self._on_guest_connect_error(
-                            "Conexión cancelada tras verificación de identidad."
-                        ),
+                        lambda: self._on_guest_connect_error(t("guest.cancelled_err")),
                     )
                     return
                 self.after(0, lambda: self._start_guest_agent(channel))
@@ -1535,40 +2026,55 @@ class DeskRemoteApp(ctk.CTk):
             channel=channel,
             permissions=perms,
             on_audit=lambda m: self._append_guest_log(f"[AUDIT] {m}"),
-            on_chat=lambda s, t: self._append_guest_log(f"[CHAT] {s}: {t}"),
+            on_chat=lambda s, txt: self._append_guest_log(f"[CHAT] {s}: {txt}"),
             on_disconnect=lambda r: self.after(0, lambda: self._on_guest_disconnected(r)),
         )
         self._guest_agent.start()
 
+        self._guest_state = "active"
+        self._guest_peer_name = channel.info.peer_name
+        self._guest_session_fp = channel.info.session_fingerprint
+
         self._guest_status_lbl.configure(
-            text=f"CONTROL ACTIVO POR: {channel.info.peer_name}",
+            text=t("guest.status_active", peer=channel.info.peer_name),
             text_color=COLORS["success"],
         )
         self._guest_fp_lbl.configure(
-            text=f"Huella E2EE verificada: {channel.info.session_fingerprint}",
+            text=t("guest.fp_verified", fp=channel.info.session_fingerprint),
             text_color=COLORS["success"],
         )
         self._guest_connect_btn.configure(
             state="normal",
-            text="  Revocar Acceso y Desconectar",
+            text=t("guest.btn_disconnect"),
             image=self.icons.mono("stop", 15, "#FFFFFF"),
             fg_color=COLORS["danger"],
             hover_color=COLORS["danger_hover"],
         )
         self._append_guest_log(
-            f"Sesión E2EE v2 aprobada con '{channel.info.peer_name}' [{channel.info.session_fingerprint}]"
+            t(
+                "log.session_approved",
+                peer=channel.info.peer_name,
+                fp=channel.info.session_fingerprint,
+            )
         )
         self._log_security(
-            f"Modo Huésped activo con anfitrión '{channel.info.peer_name}' [{channel.info.session_fingerprint}]"
+            t(
+                "log.guest_active",
+                peer=channel.info.peer_name,
+                fp=channel.info.session_fingerprint,
+            )
         )
 
     def _on_guest_connect_error(self, err: str) -> None:
+        self._guest_state = "error"
+        self._guest_peer_name = None
+        self._guest_session_fp = None
         self._guest_status_lbl.configure(
-            text=f"Error de conexión: {err}", text_color=COLORS["danger"]
+            text=t("guest.status_error", err=err), text_color=COLORS["danger"]
         )
         self._guest_connect_btn.configure(
             state="normal",
-            text="  Conectar y Compartir Acceso Total",
+            text=t("guest.btn_connect"),
             image=self.icons.mono("play", 15, "#FFFFFF"),
             fg_color=COLORS["accent"],
             hover_color=COLORS["accent_hover"],
@@ -1577,23 +2083,26 @@ class DeskRemoteApp(ctk.CTk):
 
     def _on_guest_disconnected(self, reason: str) -> None:
         self._guest_agent = None
+        self._guest_state = "idle"
+        self._guest_peer_name = None
+        self._guest_session_fp = None
         if self._guest_server and self._guest_server.is_running:
             self._guest_server.release_session_slot()
-            self._guest_server.rotate_pin("Sesión anterior finalizada")
+            self._guest_server.rotate_pin(t("host.pin_rotate_ended"))
         self._guest_status_lbl.configure(
-            text="Sin sesión remota activa", text_color=COLORS["text"]
+            text=t("guest.status_idle"), text_color=COLORS["text"]
         )
         self._guest_fp_lbl.configure(
-            text="Huella de sesión E2EE: —", text_color=COLORS["text_muted"]
+            text=t("guest.fp_idle"), text_color=COLORS["text_muted"]
         )
         self._guest_connect_btn.configure(
             state="normal",
-            text="  Conectar y Compartir Acceso Total",
+            text=t("guest.btn_connect"),
             image=self.icons.mono("play", 15, "#FFFFFF"),
             fg_color=COLORS["accent"],
             hover_color=COLORS["accent_hover"],
         )
-        self._append_guest_log(f"[FIN] {reason}")
+        self._append_guest_log(f"{t('guest.log_end_tag')} {reason}")
 
     def _sync_guest_permissions(self) -> None:
         if self._guest_agent is None:
@@ -1619,7 +2128,7 @@ class DeskRemoteApp(ctk.CTk):
             return
         self._guest_chat_entry.delete(0, "end")
         self._guest_agent.send_chat(txt)
-        self._append_guest_log(f"[CHAT] Tú: {txt}")
+        self._append_guest_log(f"[CHAT] {t('guest.chat_you')}: {txt}")
 
     # ------------------------------------------------------------------
     # Direct Mode Flows (with TOFU Approval)
@@ -1629,20 +2138,21 @@ class DeskRemoteApp(ctk.CTk):
         code = self._direct_code.get().strip()
         pin = self._direct_pin.get().strip()
         if not code or not pin:
-            messagebox.showwarning("Conexión Directa", "Ingresa código/dirección y PIN.")
+            messagebox.showwarning(t("direct.warn_title"), t("direct.warn_msg"))
             return
-        self._direct_btn.configure(state="disabled", text="  Conectando...")
+        self._direct_connecting = True
+        self._direct_btn.configure(state="disabled", text=t("direct.btn_connecting"))
 
         def _worker() -> None:
             try:
                 ch = connect_to_session(code, pin, self.identity, ROLE_HOST)
                 approved = self._prompt_peer_approval_blocking(
-                    ch.info, code, "Confirma iniciar control sobre este equipo Huésped:"
+                    ch.info, code, t("approval.dir_direct_host")
                 )
                 if not approved:
                     ch.close()
                     self.after(
-                        0, lambda: self._on_direct_host_err("Conexión cancelada por el usuario.")
+                        0, lambda: self._on_direct_host_err(t("direct.cancelled"))
                     )
                     return
                 self.after(0, lambda: self._on_direct_host_ok(ch))
@@ -1652,36 +2162,55 @@ class DeskRemoteApp(ctk.CTk):
         threading.Thread(target=_worker, daemon=True).start()
 
     def _on_direct_host_ok(self, ch: SecureChannel) -> None:
-        self._direct_btn.configure(state="normal", text="  Conectar y Controlar")
+        self._direct_connecting = False
+        self._direct_btn.configure(state="normal", text=t("direct.btn_connect"))
         self._open_host_studio(ch)
 
     def _on_direct_host_err(self, err: str) -> None:
-        self._direct_btn.configure(state="normal", text="  Conectar y Controlar")
-        messagebox.showerror("Error de conexión", err)
+        self._direct_connecting = False
+        self._direct_btn.configure(state="normal", text=t("direct.btn_connect"))
+        messagebox.showerror(t("direct.err_title"), err)
 
     def _toggle_guest_listener(self) -> None:
         if self._guest_server and self._guest_server.is_running:
             self._guest_server.stop()
             self._guest_server = None
-            self._guest_srv_info.configure(text="Código: —   |   PIN: —")
-            self._guest_listen_btn.configure(text="  Abrir Escucha Temporal")
+            self._guest_listener_state = "idle"
+            self._guest_listener_info = None
+            self._guest_listener_code = ""
+            self._guest_listener_pin = ""
+            self._guest_copy_feedback_key = None
+            self._guest_srv_code_lbl.configure(text="DR-••••-••••")
+            self._guest_srv_pin_lbl.configure(text="••••-••••")
+            self._guest_copy_code_btn.configure(state="disabled")
+            self._guest_copy_pin_btn.configure(state="disabled")
+            self._guest_copy_all_btn.configure(state="disabled")
+            self._guest_copy_feedback_lbl.configure(text="")
+            self._guest_listen_btn.configure(text=t("direct.btn_listen_start"))
             return
 
-        self._guest_listen_btn.configure(state="disabled", text="  Iniciando escucha...")
+        self._guest_listener_state = "starting"
+        self._guest_listen_btn.configure(
+            state="disabled", text=t("direct.btn_listen_starting")
+        )
 
         def _worker() -> None:
             srv = TemporarySessionServer(
                 identity=self.identity,
                 local_role=ROLE_GUEST,
                 on_approve_peer=lambda info, ip: self._prompt_peer_approval_blocking(
-                    info, ip, "Un equipo Anfitrión solicita control total sobre este equipo:"
+                    info, ip, t("approval.dir_direct_guest")
                 ),
                 on_connected=lambda ch: self.after(0, lambda: self._on_direct_guest_accepted(ch)),
-                on_auth_error=lambda err: self._log_security(f"Escucha Huésped rechazó intento: {err}"),
+                on_auth_error=lambda err: self._log_security(
+                    t("log.guest_listener_rejected", err=err)
+                ),
                 on_pin_rotated=lambda np, r: self.after(
                     0,
-                    lambda: self._guest_srv_info.configure(
-                        text=f"Código: {srv.info.session_code if srv.info else '—'}   |   PIN: {np}"
+                    lambda: self._update_guest_listener_info(
+                        srv.info.session_code if srv.info else self._guest_listener_code,
+                        np,
+                        srv.info,
                     ),
                 ),
             )
@@ -1691,11 +2220,10 @@ class DeskRemoteApp(ctk.CTk):
                 self.after(
                     0,
                     lambda: (
-                        self._guest_srv_info.configure(
-                            text=f"Código: {info.session_code}   |   PIN: {info.pin}"
-                        ),
+                        setattr(self, "_guest_listener_state", "running"),
+                        self._update_guest_listener_info(info.session_code, info.pin, info),
                         self._guest_listen_btn.configure(
-                            state="normal", text="  Detener Escucha Temporal"
+                            state="normal", text=t("direct.btn_listen_stop")
                         ),
                     ),
                 )
@@ -1703,14 +2231,91 @@ class DeskRemoteApp(ctk.CTk):
                 self.after(
                     0,
                     lambda e=str(exc): (
+                        setattr(self, "_guest_listener_state", "idle"),
                         self._guest_listen_btn.configure(
-                            state="normal", text="  Abrir Escucha Temporal"
+                            state="normal", text=t("direct.btn_listen_start")
                         ),
-                        messagebox.showerror("Error", e),
+                        messagebox.showerror(t("direct.generic_err"), e),
                     ),
                 )
 
         threading.Thread(target=_worker, daemon=True).start()
+
+    def _update_guest_listener_info(
+        self, code: str, pin: str, info: ActiveServerInfo | None = None
+    ) -> None:
+        self._guest_listener_code = code
+        self._guest_listener_pin = pin
+        if info is not None:
+            self._guest_listener_info = info
+        self._guest_srv_code_lbl.configure(text=code or "DR-••••-••••")
+        self._guest_srv_pin_lbl.configure(text=pin or "••••-••••")
+        btn_state = "normal" if (code and pin) else "disabled"
+        self._guest_copy_code_btn.configure(state=btn_state)
+        self._guest_copy_pin_btn.configure(state=btn_state)
+        self._guest_copy_all_btn.configure(state=btn_state)
+
+    def _flash_guest_copy_feedback(
+        self, btn: ctk.CTkButton, feedback_key: str
+    ) -> None:
+        self._guest_copy_feedback_key = feedback_key
+        self._guest_copy_feedback_lbl.configure(text=t(feedback_key))
+        btn.configure(image=self.icons.mono("check", 16, "#10B981"))
+
+        if self._guest_copy_reset_job is not None:
+            try:
+                self.after_cancel(self._guest_copy_reset_job)
+            except Exception:
+                pass
+
+        def _restore() -> None:
+            self._guest_copy_reset_job = None
+            for b in (
+                self._guest_copy_code_btn,
+                self._guest_copy_pin_btn,
+                self._guest_copy_all_btn,
+            ):
+                try:
+                    b.configure(image=self.icons.get("copy", 16))
+                except Exception:
+                    pass
+
+        self._guest_copy_reset_job = self.after(1500, _restore)
+
+    def _copy_guest_code(self) -> None:
+        if not self._guest_listener_code:
+            return
+        pyperclip.copy(self._guest_listener_code)
+        self._flash_guest_copy_feedback(
+            self._guest_copy_code_btn, "host.status_copied_code"
+        )
+
+    def _copy_guest_pin(self) -> None:
+        if not self._guest_listener_pin:
+            return
+        pyperclip.copy(self._guest_listener_pin)
+        self._flash_guest_copy_feedback(
+            self._guest_copy_pin_btn, "host.status_copied_pin"
+        )
+
+    def _copy_guest_invite(self) -> None:
+        if not (self._guest_listener_code and self._guest_listener_pin):
+            return
+        lan = (
+            self._guest_listener_info.lan_code
+            if self._guest_listener_info is not None
+            else "—"
+        )
+        text = t(
+            "host.invite_clipboard",
+            code=self._guest_listener_code,
+            pin=self._guest_listener_pin,
+            lan=lan,
+        )
+        pyperclip.copy(text)
+        self._flash_guest_copy_feedback(
+            self._guest_copy_all_btn, "host.status_copied_invite"
+        )
 
     def _on_direct_guest_accepted(self, ch: SecureChannel) -> None:
         self._select_nav("guest")
@@ -1728,7 +2333,7 @@ class DeskRemoteApp(ctk.CTk):
                 pass
         if self._guest_agent:
             try:
-                self._guest_agent.stop("Aplicación cerrada.")
+                self._guest_agent.stop(t("app.closed_reason"))
             except Exception:
                 pass
         if self._host_server:

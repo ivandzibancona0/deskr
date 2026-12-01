@@ -13,7 +13,7 @@ Aplicación de escritorio remoto inspirada en **AnyDesk** y **TeamViewer**, desa
   2. **Túnel SSH Inverso (`Pinggy` / `Serveo`):** Vía OpenSSH nativo con archivo `known_hosts` TOFU dedicado (`~/.deskremote/tunnel_known_hosts`, `StrictHostKeyChecking=accept-new`).
   3. **UPnP IGD en Python puro:** Mapeo automático en routers compatibles con *lease* reducido (`1800s`) y limpieza garantizada mediante `atexit`.
   4. **Red Local Directa (LAN):** Conexión directa de latencia mínima en la misma red o VPN.
-- **Conexión Directa (Modo Clásico Opcional):** Permite invertir el rol para que el Huésped escuche temporalmente y el Anfitrión se conecte hacia él.
+- **Conexión Directa (Modo Clásico Opcional):** Permite invertir el rol para que el Huésped escuche temporalmente y el Anfitrión se conecte hacia él, incluyendo bloques de **Código de Sesión** y **PIN** con botones de copiado al portapapeles y **Copiar Invitación Completa**.
 
 ### Seguridad y Cifrado de Extremo a Extremo (E2EE v2 — Zero-Knowledge)
 - **PAKE SPAKE2 (RFC 9382 sobre NIST P-256) + `scrypt` (32 MiB):** Intercambio autenticado por contraseña con validación estricta de puntos sobre curva. Elimina ataques de diccionario offline sobre el PIN incluso si un túnel intermedio actúa como MitM activo.
@@ -33,9 +33,10 @@ Aplicación de escritorio remoto inspirada en **AnyDesk** y **TeamViewer**, desa
 - **Sistema, Procesos y Energía:** Telemetría CPU/RAM/Disco en vivo, finalización de procesos por PID, bloqueo, reinicio, apagado y captura PNG sin pérdida.
 - **Portapapeles y Chat Cifrado:** Sincronización bidireccional en 1 clic y chat E2EE integrado.
 
-### Diseño Minimalista y Documentación
+### Diseño Minimalista, Idiomas y Documentación
 - **Interfaz CustomTkinter** con tema **Oscuro / Claro** conmutable, icono propio **`DeskR.ico`** en barra de título y barra de tareas, y **31 iconos vectoriales minimalistas** renderizados con supersampling 4x HiDPI.
-- **Manual Profesional de Usuario Interactivo:** [manual_usuario.html](manual_usuario.html) autocontenido con tema claro/oscuro sincronizado, buscador (`Ctrl+K`), diagramas SVG, exportación a PDF y favicon `DeskR.ico`.
+- **Soporte Bilingüe (`Español (ES) | English (EN)`):** Español por defecto con cambio de idioma en vivo desde la barra lateral (sin interrumpir servidores ni sesiones abiertas) y preferencia persistente en `~/.deskremote/settings.json`.
+- **Manual Profesional de Usuario Interactivo:** [manual_usuario.html](manual_usuario.html) autocontenido con selector de idioma **Español (ES) | English (EN)**, tema claro/oscuro sincronizado, buscador (`Ctrl+K`), diagramas SVG, exportación a PDF y favicon `DeskR.ico`.
 
 ---
 
@@ -45,7 +46,7 @@ Aplicación de escritorio remoto inspirada en **AnyDesk** y **TeamViewer**, desa
 Copia únicamente **`DeskRemote.exe`** (ubicado en la raíz del proyecto) a cualquier equipo con **Windows 10/11 (64 bits)** y ábrelo con doble clic.
 - No requiere Python ni carpetas o `.dll` adicionales.
 - Se ejecuta con privilegios de **usuario estándar** (si necesitas interactuar con cuadros UAC de Windows, haz clic derecho → *Ejecutar como administrador*).
-- Los datos persistentes del equipo (`identity_ed25519.key`, `known_peers.json`, `tunnel_known_hosts` y `logs/audit.log`) se almacenan en `%USERPROFILE%\.deskremote\`, manteniendo limpia la carpeta del ejecutable.
+- Los datos persistentes del equipo (`identity_ed25519.key`, `known_peers.json`, `tunnel_known_hosts`, `settings.json` y `logs/audit.log`) se almacenan en `%USERPROFILE%\.deskremote\`, manteniendo limpia la carpeta del ejecutable.
 
 ### Opción B — Desde Código Fuente (Python 3.10–3.15)
 ```powershell
@@ -110,6 +111,7 @@ DeskRemote - Piloto/
 ├── requirements.txt        # Dependencias Python
 ├── deskremote/
 │   ├── config.py           # Constantes, límites de seguridad, paleta y ruta de icono
+│   ├── i18n.py             # Internacionalización bilingüe (ES/EN) y persistencia en settings.json
 │   ├── crypto/
 │   │   ├── spake2.py       # RFC 9382 SPAKE2 sobre NIST P-256 + scrypt
 │   │   ├── e2ee.py         # Handshake E2EE v2 (X25519 + Ed25519 DPAPI + AES-256-GCM)

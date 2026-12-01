@@ -330,6 +330,31 @@
 
     .btn-ghost svg { width: 15px; height: 15px; }
 
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+
+    .lang-opt {
+      color: var(--text-muted);
+      font-weight: 500;
+      transition: color var(--transition);
+    }
+
+    .lang-opt.active {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .lang-sep {
+      color: var(--text-muted);
+      opacity: 0.55;
+      font-weight: 400;
+    }
+
     /* Mobile Header */
     .mobile-bar {
       display: none;
@@ -995,11 +1020,11 @@
       </div>
       <strong>DeskRemote</strong>
     </div>
-    <button class="btn-ghost" id="mobileMenuBtn" aria-label="Abrir menú">
+    <button class="btn-ghost" id="mobileMenuBtn" aria-label="Abrir menú" data-i18n-aria="mobile.open_menu">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
         <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
       </svg>
-      Menú
+      <span data-i18n="mobile.menu">Menú</span>
     </button>
   </header>
 
@@ -1018,7 +1043,7 @@
         </div>
         <div>
           <div class="brand-title">DeskRemote</div>
-          <div class="brand-sub">Manual de Usuario • v1.1</div>
+          <div class="brand-sub" data-i18n="brand.sub">Manual de Usuario • v1.1</div>
         </div>
       </div>
 
@@ -1026,61 +1051,71 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
         </svg>
-        <input type="text" class="search-input" id="searchInput" placeholder="Buscar sección..." autocomplete="off" />
+        <input type="text" class="search-input" id="searchInput" placeholder="Buscar sección..." data-i18n-placeholder="search.placeholder" autocomplete="off" />
         <span class="search-kbd">⌘K</span>
       </div>
 
       <nav class="nav-scroll" id="navList">
-        <div class="nav-group-label">Primeros Pasos</div>
+        <div class="nav-group-label" data-i18n="nav.grp_start">Primeros Pasos</div>
         <a class="nav-link active" href="#introduccion">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          Introducción y Roles
+          <span data-i18n="nav.intro">Introducción y Roles</span>
         </a>
         <a class="nav-link" href="#instalacion">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4.5" x2="12" y2="15.5"/><polyline points="7.5,11 12,15.5 16.5,11"/><polyline points="4,16.5 4,20 20,20 20,16.5"/></svg>
-          Requisitos e Instalación
+          <span data-i18n="nav.install">Requisitos e Instalación</span>
         </a>
         <a class="nav-link" href="#interfaz">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="17" rx="2.2"/><line x1="9" y1="3.5" x2="9" y2="20.5"/></svg>
-          Anatomía de la Interfaz
+          <span data-i18n="nav.ui">Anatomía de la Interfaz</span>
         </a>
 
-        <div class="nav-group-label">Operación y Control</div>
+        <div class="nav-group-label" data-i18n="nav.grp_ops">Operación y Control</div>
         <a class="nav-link" href="#anfitrion">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="6.5" rx="2"/><rect x="3" y="14" width="18" height="6.5" rx="2"/><circle cx="6.8" cy="6.75" r="1" fill="currentColor" stroke="none"/><circle cx="6.8" cy="17.25" r="1" fill="currentColor" stroke="none"/><line x1="10.5" y1="6.75" x2="17.5" y2="6.75"/><line x1="10.5" y1="17.25" x2="17.5" y2="17.25"/></svg>
-          Modo Anfitrión (Servidor)
+          <span data-i18n="nav.host">Modo Anfitrión (Servidor)</span>
         </a>
         <a class="nav-link" href="#huesped">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="12.5" rx="2"/><line x1="8.5" y1="20.5" x2="15.5" y2="20.5"/><line x1="12" y1="16" x2="12" y2="20.5"/></svg>
-          Modo Huésped (Dar Acceso)
+          <span data-i18n="nav.guest">Modo Huésped (Dar Acceso)</span>
         </a>
         <a class="nav-link" href="#studio">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12,3 21,8 12,13 3,8"/><polyline points="3,13 12,18 21,13"/><polyline points="3,17.5 12,22 21,17.5"/></svg>
-          DeskRemote Studio (Control)
+          <span data-i18n="nav.studio">DeskRemote Studio (Control)</span>
         </a>
         <a class="nav-link" href="#directa">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8.5" width="10" height="7" rx="3.5"/><rect x="11" y="8.5" width="10" height="7" rx="3.5"/></svg>
-          Conexión Directa
+          <span data-i18n="nav.direct">Conexión Directa</span>
         </a>
 
-        <div class="nav-group-label">Red y Seguridad</div>
+        <div class="nav-group-label" data-i18n="nav.grp_sec">Red y Seguridad</div>
         <a class="nav-link" href="#seguridad">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12,2.5 20,5.8 20,11.8 16.8,17.5 12,21.5 7.2,17.5 4,11.8 4,5.8"/><polyline points="9,12 11.2,14.2 15.5,9.8"/></svg>
-          Cifrado E2EE y Privacidad
+          <span data-i18n="nav.sec">Cifrado E2EE y Privacidad</span>
         </a>
         <a class="nav-link" href="#redes">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/></svg>
-          Conectividad Global (WAN)
+          <span data-i18n="nav.net">Conectividad Global (WAN)</span>
         </a>
         <a class="nav-link" href="#solucion">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.8-2.5 2.2-2.5 3.6"/><circle cx="12" cy="17.2" r="0.9" fill="currentColor" stroke="none"/></svg>
-          Solución de Problemas
+          <span data-i18n="nav.faq">Solución de Problemas</span>
         </a>
       </nav>
 
       <div class="sidebar-footer">
+        <button class="btn-ghost" id="langToggle" title="Cambiar idioma (Español / English)" data-i18n-title="footer.lang_title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/>
+          </svg>
+          <span class="lang-switch" id="langLabel">
+            <span class="lang-opt active" data-lang-opt="es">Español (ES)</span>
+            <span class="lang-sep">|</span>
+            <span class="lang-opt" data-lang-opt="en">English (EN)</span>
+          </span>
+        </button>
         <div class="footer-actions">
-          <button class="btn-ghost" id="themeToggle" title="Cambiar tema claro/oscuro">
+          <button class="btn-ghost" id="themeToggle" title="Cambiar tema claro/oscuro" data-i18n-title="footer.theme_title">
             <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="4.2"/>
               <line x1="12" y1="2.5" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.5"/>
@@ -1090,7 +1125,7 @@
             </svg>
             <span id="themeLabel">Claro</span>
           </button>
-          <button class="btn-ghost" onclick="window.print()" title="Imprimir o guardar como PDF">
+          <button class="btn-ghost" onclick="window.print()" title="Imprimir o guardar como PDF" data-i18n-title="footer.pdf_title">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="6,9 6,3.5 18,3.5 18,9"/><rect x="4" y="9" width="16" height="8" rx="2"/><rect x="7" y="14" width="10" height="6.5" rx="1"/>
             </svg>
@@ -1111,7 +1146,7 @@
           <div class="badge-row">
             <span class="badge badge-accent">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3.5" width="18" height="6.5" rx="2"/><rect x="3" y="14" width="18" height="6.5" rx="2"/></svg>
-              Servidor Temporal Integrado
+              <span data-i18n="hero.badge1">Servidor Temporal Integrado</span>
             </span>
             <span class="badge badge-success">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12,2.5 20,5.8 20,11.8 16.8,17.5 12,21.5 7.2,17.5 4,11.8 4,5.8"/><polyline points="9,12 11.2,14.2 15.5,9.8"/></svg>
@@ -1119,19 +1154,19 @@
             </span>
             <span class="badge badge-info">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
-              Acceso Global WAN y LAN
+              <span data-i18n="hero.badge3">Acceso Global WAN y LAN</span>
             </span>
           </div>
-          <h1>Manual Profesional de Usuario</h1>
-          <p>
+          <h1 data-i18n="hero.title">Manual Profesional de Usuario</h1>
+          <p data-i18n-html="hero.desc">
             Guía completa de instalación, operación, administración remota y seguridad para <strong>DeskRemote</strong>:
             escritorio remoto moderno en Python con acceso total cifrado de extremo a extremo desde cualquier red.
           </p>
           <div class="hero-meta">
-            <span>Versión: <strong>1.1.0</strong></span>
-            <span>Motor Gráfico: <strong>CustomTkinter</strong></span>
-            <span>Cifrado: <strong>SPAKE2 • X25519 • Ed25519 (DPAPI) • AES-256-GCM</strong></span>
-            <span>Plataformas: <strong>Windows / macOS / Linux</strong></span>
+            <span data-i18n-html="hero.meta1">Versión: <strong>1.1.0</strong></span>
+            <span data-i18n-html="hero.meta2">Motor Gráfico: <strong>CustomTkinter</strong></span>
+            <span data-i18n-html="hero.meta3">Cifrado: <strong>SPAKE2 • X25519 • Ed25519 (DPAPI) • AES-256-GCM</strong></span>
+            <span data-i18n-html="hero.meta4">Plataformas: <strong>Windows / macOS / Linux</strong></span>
           </div>
         </header>
 
@@ -1143,10 +1178,10 @@
             <div class="sec-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             </div>
-            <h2>1. Introducción y Modelo de Roles</h2>
+            <h2 data-i18n="s1.title">1. Introducción y Modelo de Roles</h2>
           </div>
 
-          <p>
+          <p data-i18n-html="s1.p1">
             <strong>DeskRemote</strong> es una solución de soporte y administración remota inspirada en la eficiencia de AnyDesk.
             A diferencia de herramientas tradicionales que dependen de servidores permanentes en la nube o requieren abrir puertos manualmente en el router del equipo remoto, DeskRemote permite que el <strong>Anfitrión cree un servidor temporal efímero bajo demanda</strong> y lo publique automáticamente hacia Internet mediante túneles cifrados.
           </p>
@@ -1157,9 +1192,9 @@
                 <div class="card-ico">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="6.5" rx="2"/><rect x="3" y="14" width="18" height="6.5" rx="2"/><circle cx="6.8" cy="6.75" r="1" fill="currentColor" stroke="none"/><circle cx="6.8" cy="17.25" r="1" fill="currentColor" stroke="none"/></svg>
                 </div>
-                <h4>Sistema Anfitrión (Controlador)</h4>
+                <h4 data-i18n="s1.host_title">Sistema Anfitrión (Controlador)</h4>
               </div>
-              <p>
+              <p data-i18n-html="s1.host_desc">
                 Es el equipo desde el cual se realiza el control. Levanta el <strong>Servidor Temporal</strong>, genera el <strong>Código de Sesión</strong> y el <strong>PIN de un solo uso</strong>, y al autenticarse el Huésped abre <strong>DeskRemote Studio</strong> con control completo sobre pantalla, ratón, teclado, archivos, terminal y procesos.
               </p>
             </div>
@@ -1169,9 +1204,9 @@
                 <div class="card-ico info">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="12.5" rx="2"/><line x1="8.5" y1="20.5" x2="15.5" y2="20.5"/><line x1="12" y1="16" x2="12" y2="20.5"/></svg>
                 </div>
-                <h4>Sistema Huésped (Equipo Remoto)</h4>
+                <h4 data-i18n="s1.guest_title">Sistema Huésped (Equipo Remoto)</h4>
               </div>
-              <p>
+              <p data-i18n-html="s1.guest_desc">
                 Es el equipo que recibe soporte o administración. Solo introduce el Código y el PIN enviados por el Anfitrión. Como realiza únicamente una conexión saliente, <strong>funciona desde cualquier red</strong> (Wi-Fi doméstico, 4G/5G, oficinas o CGNAT) sin configurar firewalls ni routers.
               </p>
             </div>
@@ -1182,28 +1217,28 @@
             <svg viewBox="0 0 860 225" width="100%" style="display:block;max-height:240px;" xmlns="http://www.w3.org/2000/svg">
               <!-- Host Box -->
               <rect x="18" y="24" width="248" height="176" rx="14" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.6"/>
-              <text x="38" y="54" fill="var(--accent)" font-family="var(--font-sans)" font-size="11" font-weight="700" letter-spacing="0.06em">ANFITRIÓN (CONTROLADOR)</text>
-              <text x="38" y="78" fill="var(--text)" font-family="var(--font-sans)" font-size="15" font-weight="700">Servidor Temporal TCP</text>
-              <text x="38" y="102" fill="var(--text-secondary)" font-family="var(--font-sans)" font-size="12">• Genera Código DR-XXXX-X</text>
-              <text x="38" y="122" fill="var(--text-secondary)" font-family="var(--font-sans)" font-size="12">• Genera PIN E2EE efímero</text>
-              <text x="38" y="142" fill="var(--text-secondary)" font-family="var(--font-sans)" font-size="12">• Abre DeskRemote Studio</text>
-              <text x="38" y="162" fill="var(--text-secondary)" font-family="var(--font-sans)" font-size="12">• Se destruye al cerrar sesión</text>
+              <text x="38" y="54" fill="var(--accent)" font-family="var(--font-sans)" font-size="11" font-weight="700" letter-spacing="0.06em" data-i18n="svg.host_tag">ANFITRIÓN (CONTROLADOR)</text>
+              <text x="38" y="78" fill="var(--text)" font-family="var(--font-sans)" font-size="15" font-weight="700" data-i18n="svg.host_title">Servidor Temporal TCP</text>
+              <text x="38" y="102" fill="var(--text-secondary)" font-family="var(--font-sans)" font-size="12" data-i18n="svg.host_b1">• Genera Código DR-XXXX-X</text>
+              <text x="38" y="122" fill="var(--text-secondary)" font-family="var(--font-sans)" font-size="12" data-i18n="svg.host_b2">• Genera PIN E2EE efímero</text>
+              <text x="38" y="142" fill="var(--text-secondary)" font-family="var(--font-sans)" font-size="12" data-i18n="svg.host_b3">• Abre DeskRemote Studio</text>
+              <text x="38" y="162" fill="var(--text-secondary)" font-family="var(--font-sans)" font-size="12" data-i18n="svg.host_b4">• Se destruye al cerrar sesión</text>
 
               <!-- Center Tunnel Cloud -->
               <rect x="336" y="48" width="188" height="128" rx="14" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5 4"/>
-              <text x="430" y="78" text-anchor="middle" fill="var(--info)" font-family="var(--font-sans)" font-size="11" font-weight="700">TÚNEL WAN ZERO-KNOWLEDGE</text>
+              <text x="430" y="78" text-anchor="middle" fill="var(--info)" font-family="var(--font-sans)" font-size="11" font-weight="700" data-i18n="svg.tunnel_tag">TÚNEL WAN ZERO-KNOWLEDGE</text>
               <text x="430" y="102" text-anchor="middle" fill="var(--text)" font-family="var(--font-sans)" font-size="13" font-weight="600">Bore / SSH / UPnP / LAN</text>
               <rect x="358" y="118" width="144" height="36" rx="8" fill="var(--success-soft)" stroke="var(--success)" stroke-width="1.2"/>
-              <text x="430" y="140" text-anchor="middle" fill="var(--success)" font-family="var(--font-mono)" font-size="11" font-weight="700">AES-256-GCM OPACO</text>
+              <text x="430" y="140" text-anchor="middle" fill="var(--success)" font-family="var(--font-mono)" font-size="11" font-weight="700" data-i18n="svg.tunnel_cipher">AES-256-GCM OPACO</text>
 
               <!-- Guest Box -->
               <rect x="594" y="24" width="248" height="176" rx="14" fill="var(--surface-alt)" stroke="var(--info)" stroke-width="1.6"/>
-              <text x="614" y="54" fill="var(--info)" font-family="var(--font-sans)" font-size="11" font-weight="700" letter-spacing="0.06em">HUÉSPED (CONTROLADO)</text>
-              <text x="614" y="78" fill="var(--text)" font-family="var(--font-sans)" font-size="15" font-weight="700">Agente de Control Total</text>
-              <text x="614" y="102" fill="var(--text-secondary)" font-family="var(--font-sans)" font-size="12">• Conexión saliente (sin puertos)</text>
-              <text x="614" y="122" fill="var(--text-secondary)" font-family="var(--font-sans)" font-size="12">• Captura pantalla Delta-Frame</text>
-              <text x="614" y="142" fill="var(--text-secondary)" font-family="var(--font-sans)" font-size="12">• Input, archivos y terminal</text>
-              <text x="614" y="162" fill="var(--text-secondary)" font-family="var(--font-sans)" font-size="12">• Revocación inmediata 1 clic</text>
+              <text x="614" y="54" fill="var(--info)" font-family="var(--font-sans)" font-size="11" font-weight="700" letter-spacing="0.06em" data-i18n="svg.guest_tag">HUÉSPED (CONTROLADO)</text>
+              <text x="614" y="78" fill="var(--text)" font-family="var(--font-sans)" font-size="15" font-weight="700" data-i18n="svg.guest_title">Agente de Control Total</text>
+              <text x="614" y="102" fill="var(--text-secondary)" font-family="var(--font-sans)" font-size="12" data-i18n="svg.guest_b1">• Conexión saliente (sin puertos)</text>
+              <text x="614" y="122" fill="var(--text-secondary)" font-family="var(--font-sans)" font-size="12" data-i18n="svg.guest_b2">• Captura pantalla Delta-Frame</text>
+              <text x="614" y="142" fill="var(--text-secondary)" font-family="var(--font-sans)" font-size="12" data-i18n="svg.guest_b3">• Input, archivos y terminal</text>
+              <text x="614" y="162" fill="var(--text-secondary)" font-family="var(--font-sans)" font-size="12" data-i18n="svg.guest_b4">• Revocación inmediata 1 clic</text>
 
               <!-- Connecting Arrows -->
               <line x1="266" y1="112" x2="334" y2="112" stroke="var(--accent)" stroke-width="2"/>
@@ -1213,9 +1248,9 @@
 
               <!-- E2EE Direct Arc -->
               <path d="M 142 200 C 260 222, 600 222, 718 200" fill="none" stroke="var(--success)" stroke-width="1.8" stroke-dasharray="4 3"/>
-              <text x="430" y="216" text-anchor="middle" fill="var(--success)" font-family="var(--font-mono)" font-size="10.5" font-weight="600">Claves negociadas extremo a extremo (X25519 + Ed25519 + PIN)</text>
+              <text x="430" y="216" text-anchor="middle" fill="var(--success)" font-family="var(--font-mono)" font-size="10.5" font-weight="600" data-i18n="svg.e2ee_arc">Claves negociadas extremo a extremo (X25519 + Ed25519 + PIN)</text>
             </svg>
-            <div class="diagram-caption">
+            <div class="diagram-caption" data-i18n="s1.fig1">
               Figura 1. Arquitectura de conexión inversa con Servidor Temporal en el Anfitrión y cifrado Zero-Knowledge.
             </div>
           </div>
@@ -1229,36 +1264,36 @@
             <div class="sec-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4.5" x2="12" y2="15.5"/><polyline points="7.5,11 12,15.5 16.5,11"/><polyline points="4,16.5 4,20 20,20 20,16.5"/></svg>
             </div>
-            <h2>2. Requisitos del Sistema e Instalación</h2>
+            <h2 data-i18n="s2.title">2. Requisitos del Sistema e Instalación</h2>
           </div>
 
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Componente</th>
-                  <th>Requisito Mínimo</th>
-                  <th>Recomendado</th>
+                  <th data-i18n="s2.th1">Componente</th>
+                  <th data-i18n="s2.th2">Requisito Mínimo</th>
+                  <th data-i18n="s2.th3">Recomendado</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>Sistema Operativo</strong></td>
+                  <td data-i18n-html="s2.r1c1"><strong>Sistema Operativo</strong></td>
                   <td>Windows 10/11, macOS 12+, Linux (X11)</td>
-                  <td>Windows 11 (con soporte HiDPI nativo)</td>
+                  <td data-i18n="s2.r1c3">Windows 11 (con soporte HiDPI nativo)</td>
                 </tr>
                 <tr>
-                  <td><strong>Intérprete Python</strong></td>
-                  <td>Python 3.10 o superior</td>
-                  <td>Python 3.12 – 3.15 (64 bits)</td>
+                  <td data-i18n-html="s2.r2c1"><strong>Intérprete Python</strong></td>
+                  <td data-i18n="s2.r2c2">Python 3.10 o superior</td>
+                  <td data-i18n="s2.r2c3">Python 3.12 – 3.15 (64 bits)</td>
                 </tr>
                 <tr>
-                  <td><strong>Conexión de Red</strong></td>
-                  <td>Red Local (LAN) o Internet 2 Mbps</td>
-                  <td>10+ Mbps para calidad Alta/Ultra a 24–30 FPS</td>
+                  <td data-i18n-html="s2.r3c1"><strong>Conexión de Red</strong></td>
+                  <td data-i18n="s2.r3c2">Red Local (LAN) o Internet 2 Mbps</td>
+                  <td data-i18n="s2.r3c3">10+ Mbps para calidad Alta/Ultra a 24–30 FPS</td>
                 </tr>
                 <tr>
-                  <td><strong>Dependencias</strong></td>
+                  <td data-i18n-html="s2.r4c1"><strong>Dependencias</strong></td>
                   <td colspan="2"><code>customtkinter</code>, <code>pillow</code>, <code>mss</code>, <code>pynput</code>, <code>cryptography</code>, <code>psutil</code>, <code>pyperclip</code></td>
                 </tr>
               </tbody>
@@ -1267,15 +1302,15 @@
 
           <h3>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="4" width="19" height="16" rx="2.2"/><polyline points="6.5,9.5 10,12.5 6.5,15.5"/><line x1="12" y1="15.5" x2="17.5" y2="15.5"/></svg>
-            Instalación desde Terminal (Windows PowerShell)
+            <span data-i18n="s2.h3_1">Instalación desde Terminal (Windows PowerShell)</span>
           </h3>
 
           <div class="code-block">
             <div class="code-header">
-              <span>PowerShell — Crear entorno virtual e instalar dependencias</span>
+              <span data-i18n="s2.code1_hdr">PowerShell — Crear entorno virtual e instalar dependencias</span>
               <button class="copy-btn" data-copy="python -m venv .venv&#10;.\.venv\Scripts\Activate.ps1&#10;pip install -r requirements.txt">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11.5" height="11.5" rx="2"/><path d="M15 9V5H5v10h4"/></svg>
-                Copiar
+                <span class="copy-label" data-i18n="common.copy">Copiar</span>
               </button>
             </div>
             <pre>python -m venv .venv
@@ -1285,15 +1320,15 @@ pip install -r requirements.txt</pre>
 
           <h3>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6.5,4.5 19.5,12 6.5,19.5"/></svg>
-            Ejecutar la Aplicación y Verificar el Sistema
+            <span data-i18n="s2.h3_2">Ejecutar la Aplicación y Verificar el Sistema</span>
           </h3>
 
           <div class="code-block">
             <div class="code-header">
-              <span>PowerShell — Iniciar DeskRemote</span>
+              <span data-i18n="s2.code2_hdr">PowerShell — Iniciar DeskRemote</span>
               <button class="copy-btn" data-copy=".\.venv\Scripts\python.exe main.py">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11.5" height="11.5" rx="2"/><path d="M15 9V5H5v10h4"/></svg>
-                Copiar
+                <span class="copy-label" data-i18n="common.copy">Copiar</span>
               </button>
             </div>
             <pre>.\.venv\Scripts\python.exe main.py</pre>
@@ -1301,10 +1336,10 @@ pip install -r requirements.txt</pre>
 
           <div class="code-block">
             <div class="code-header">
-              <span>PowerShell — Ejecutar suite de pruebas automatizadas (opcional)</span>
+              <span data-i18n="s2.code3_hdr">PowerShell — Ejecutar suite de pruebas automatizadas (opcional)</span>
               <button class="copy-btn" data-copy=".\.venv\Scripts\python.exe -m unittest discover -s tests -v">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11.5" height="11.5" rx="2"/><path d="M15 9V5H5v10h4"/></svg>
-                Copiar
+                <span class="copy-label" data-i18n="common.copy">Copiar</span>
               </button>
             </div>
             <pre>.\.venv\Scripts\python.exe -m unittest discover -s tests -v</pre>
@@ -1313,8 +1348,8 @@ pip install -r requirements.txt</pre>
           <div class="callout info">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="8.01"/><line x1="12" y1="11.5" x2="12" y2="16.5"/></svg>
             <div>
-              <div class="callout-title">Identidad Criptográfica Protegida con DPAPI</div>
-              <p>Al abrir DeskRemote por primera vez, la aplicación genera automáticamente una clave persistente <strong>Ed25519</strong> protegida en reposo con <strong>Windows DPAPI</strong> en <code>~/.deskremote/identity_ed25519.key</code>, crea el almacén de confianza TOFU (<code>known_peers.json</code>) y registra eventos de seguridad en <code>~/.deskremote/logs/audit.log</code>.</p>
+              <div class="callout-title" data-i18n="s2.callout_title">Identidad Criptográfica Protegida con DPAPI</div>
+              <p data-i18n-html="s2.callout_desc">Al abrir DeskRemote por primera vez, la aplicación genera automáticamente una clave persistente <strong>Ed25519</strong> protegida en reposo con <strong>Windows DPAPI</strong> en <code>~/.deskremote/identity_ed25519.key</code>, crea el almacén de confianza TOFU (<code>known_peers.json</code>), guarda la preferencia de idioma en <code>settings.json</code> y registra eventos de seguridad en <code>~/.deskremote/logs/audit.log</code>.</p>
             </div>
           </div>
         </section>
@@ -1327,37 +1362,37 @@ pip install -r requirements.txt</pre>
             <div class="sec-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="17" rx="2.2"/><line x1="9" y1="3.5" x2="9" y2="20.5"/></svg>
             </div>
-            <h2>3. Anatomía de la Interfaz</h2>
+            <h2 data-i18n="s3.title">3. Anatomía de la Interfaz</h2>
           </div>
 
-          <p>
-            DeskRemote emplea una interfaz minimalista de dos zonas: una <strong>barra lateral de navegación</strong> fija a la izquierda (donde se consulta la identidad del dispositivo y se alterna entre tema Oscuro/Claro) y un <strong>área de trabajo limpia</strong> organizada en tarjetas de estado y acción.
+          <p data-i18n-html="s3.p1">
+            DeskRemote emplea una interfaz minimalista de dos zonas: una <strong>barra lateral de navegación</strong> fija a la izquierda (donde se consulta la identidad del dispositivo, se cambia el idioma <strong>Español (ES) | English (EN)</strong> en vivo y se alterna entre tema Oscuro/Claro) y un <strong>área de trabajo limpia</strong> organizada en tarjetas de estado y acción.
           </p>
 
           <!-- Minimalist UI Schematic Preview -->
           <div class="ui-mock">
             <div class="ui-mock-bar">
               <div class="ui-dots"><span></span><span></span><span></span></div>
-              <span style="color:var(--text-muted);font-family:var(--font-mono);font-size:0.75rem;">DeskRemote — Escritorio Remoto Cifrado E2EE</span>
+              <span style="color:var(--text-muted);font-family:var(--font-mono);font-size:0.75rem;" data-i18n="s3.mock_title">DeskRemote — Escritorio Remoto Cifrado E2EE</span>
               <span class="badge badge-success" style="padding:2px 8px;font-size:0.68rem;">AES-256-GCM</span>
             </div>
             <div class="ui-mock-body">
               <div class="ui-mock-rail">
                 <div class="ui-mock-item active">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3.5" width="18" height="6.5" rx="2"/><rect x="3" y="14" width="18" height="6.5" rx="2"/></svg>
-                  Anfitrión
+                  <span data-i18n="s3.mock_nav1">Anfitrión</span>
                 </div>
                 <div class="ui-mock-item">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="3.5" width="19" height="12.5" rx="2"/><line x1="12" y1="16" x2="12" y2="20.5"/></svg>
-                  Huésped
+                  <span data-i18n="s3.mock_nav2">Huésped</span>
                 </div>
                 <div class="ui-mock-item">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8.5" width="10" height="7" rx="3.5"/><rect x="11" y="8.5" width="10" height="7" rx="3.5"/></svg>
-                  Conexión Directa
+                  <span data-i18n="s3.mock_nav3">Conexión Directa</span>
                 </div>
                 <div class="ui-mock-item">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12,2.5 20,5.8 20,11.8 12,21.5 4,11.8 4,5.8"/></svg>
-                  Seguridad y Red
+                  <span data-i18n="s3.mock_nav4">Seguridad y Red</span>
                 </div>
                 <div style="margin-top:auto;padding:8px;border-radius:7px;background:var(--surface-alt);border:1px solid var(--border);font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted);">
                   ID: A4F2-89C1-0E7B
@@ -1365,12 +1400,12 @@ pip install -r requirements.txt</pre>
               </div>
               <div class="ui-mock-canvas">
                 <div class="mock-panel">
-                  <strong style="color:var(--text);">Servidor Temporal</strong>
-                  <p style="font-size:0.76rem;margin:6px 0 12px;">Alcance: Automático Global (WAN)</p>
-                  <div style="background:var(--accent);color:#fff;text-align:center;padding:8px;border-radius:8px;font-weight:700;font-size:0.78rem;">Iniciar Servidor Temporal</div>
+                  <strong style="color:var(--text);" data-i18n="s3.mock_srv">Servidor Temporal</strong>
+                  <p style="font-size:0.76rem;margin:6px 0 12px;" data-i18n="s3.mock_scope">Alcance: Automático Global (WAN)</p>
+                  <div style="background:var(--accent);color:#fff;text-align:center;padding:8px;border-radius:8px;font-weight:700;font-size:0.78rem;" data-i18n="s3.mock_btn">Iniciar Servidor Temporal</div>
                 </div>
                 <div class="mock-panel">
-                  <strong style="color:var(--success);">Invitación Cifrada E2EE</strong>
+                  <strong style="color:var(--success);" data-i18n="s3.mock_inv">Invitación Cifrada E2EE</strong>
                   <div class="mock-code" style="color:var(--text);">DR-AHVD-6</div>
                   <div class="mock-code" style="color:var(--accent);">PIN: K7M4-P9Q2</div>
                 </div>
@@ -1382,30 +1417,30 @@ pip install -r requirements.txt</pre>
             <div class="card">
               <div class="card-head">
                 <div class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3.5" width="18" height="6.5" rx="2"/><rect x="3" y="14" width="18" height="6.5" rx="2"/></svg></div>
-                <h4>1. Anfitrión (Controlar)</h4>
+                <h4 data-i18n="s3.c1_title">1. Anfitrión (Controlar)</h4>
               </div>
-              <p>Vista principal para levantar el servidor temporal, elegir el tipo de túnel WAN/LAN y copiar el Código + PIN de invitación.</p>
+              <p data-i18n="s3.c1_desc">Vista principal para levantar el servidor temporal, elegir el tipo de túnel WAN/LAN y copiar el Código + PIN de invitación.</p>
             </div>
             <div class="card">
               <div class="card-head">
                 <div class="card-ico info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="3.5" width="19" height="12.5" rx="2"/><line x1="12" y1="16" x2="12" y2="20.5"/></svg></div>
-                <h4>2. Huésped (Dar Acceso)</h4>
+                <h4 data-i18n="s3.c2_title">2. Huésped (Dar Acceso)</h4>
               </div>
-              <p>Vista para introducir las credenciales del Anfitrión, gestionar permisos en vivo, chatear, revisar auditoría y revocar acceso al instante.</p>
+              <p data-i18n="s3.c2_desc">Vista para introducir las credenciales del Anfitrión, gestionar permisos en vivo, chatear, revisar auditoría y revocar acceso al instante.</p>
             </div>
             <div class="card">
               <div class="card-head">
                 <div class="card-ico warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8.5" width="10" height="7" rx="3.5"/><rect x="11" y="8.5" width="10" height="7" rx="3.5"/></svg></div>
-                <h4>3. Conexión Directa</h4>
+                <h4 data-i18n="s3.c3_title">3. Conexión Directa</h4>
               </div>
-              <p>Flujo clásico opcional donde el Huésped abre la escucha temporal y el Anfitrión se conecta directamente a su dirección.</p>
+              <p data-i18n="s3.c3_desc">Flujo clásico opcional donde el Huésped abre la escucha temporal (con botones de copiado rápido para Código, PIN e invitación completa) y el Anfitrión se conecta directamente a su dirección.</p>
             </div>
             <div class="card">
               <div class="card-head">
                 <div class="card-ico success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12,2.5 20,5.8 20,11.8 12,21.5 4,11.8 4,5.8"/><polyline points="9,12 11.2,14.2 15.5,9.8"/></svg></div>
-                <h4>4. Seguridad y Red</h4>
+                <h4 data-i18n="s3.c4_title">4. Seguridad y Red</h4>
               </div>
-              <p>Muestra la identidad local Ed25519, especificaciones de cifrado, configuración de servidor Bore propio y registro de eventos de seguridad.</p>
+              <p data-i18n="s3.c4_desc">Muestra la identidad local Ed25519, especificaciones de cifrado, configuración de servidor Bore propio y registro de eventos de seguridad.</p>
             </div>
           </div>
         </section>
@@ -1418,10 +1453,10 @@ pip install -r requirements.txt</pre>
             <div class="sec-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.5" width="18" height="6.5" rx="2"/><rect x="3" y="14" width="18" height="6.5" rx="2"/><circle cx="6.8" cy="6.75" r="1" fill="currentColor" stroke="none"/><circle cx="6.8" cy="17.25" r="1" fill="currentColor" stroke="none"/></svg>
             </div>
-            <h2>4. Guía del Anfitrión — Crear Servidor Temporal</h2>
+            <h2 data-i18n="s4.title">4. Guía del Anfitrión — Crear Servidor Temporal</h2>
           </div>
 
-          <p>
+          <p data-i18n-html="s4.p1">
             Sigue estos pasos en el equipo <strong>Anfitrión</strong> cuando necesites acceder y controlar un equipo remoto ubicado en otra red o ciudad:
           </p>
 
@@ -1429,36 +1464,36 @@ pip install -r requirements.txt</pre>
             <li class="step-item">
               <div class="step-num">1</div>
               <div class="step-body">
-                <h4>Selecciona el alcance de red</h4>
-                <p>En la pestaña <strong>Anfitrión (Controlar)</strong>, deja seleccionado <code>Automático Global (Recomendado)</code>. El motor intentará automáticamente establecer un túnel TCP global (Bore → SSH Pinggy → UPnP) con respaldo a red local.</p>
+                <h4 data-i18n="s4.st1_t">Selecciona el alcance de red</h4>
+                <p data-i18n-html="s4.st1_d">En la pestaña <strong>Anfitrión (Controlar)</strong>, deja seleccionado <code>Automático Global (Recomendado)</code>. El motor intentará automáticamente establecer un túnel TCP global (Bore → SSH Pinggy → UPnP) con respaldo a red local.</p>
               </div>
             </li>
             <li class="step-item">
               <div class="step-num">2</div>
               <div class="step-body">
-                <h4>Inicia el Servidor Temporal</h4>
-                <p>Pulsa <strong>Iniciar Servidor Temporal</strong>. DeskRemote abrirá un puerto efímero local, negociará el túnel público en pocos segundos y mostrará el estado <code>ACCESO GLOBAL ACTIVO</code>.</p>
+                <h4 data-i18n="s4.st2_t">Inicia el Servidor Temporal</h4>
+                <p data-i18n-html="s4.st2_d">Pulsa <strong>Iniciar Servidor Temporal</strong>. DeskRemote abrirá un puerto efímero local, negociará el túnel público en pocos segundos y mostrará el estado <code>ACCESO GLOBAL ACTIVO</code>.</p>
               </div>
             </li>
             <li class="step-item">
               <div class="step-num">3</div>
               <div class="step-body">
-                <h4>Comparte el Código de Sesión y el PIN</h4>
-                <p>En la tarjeta derecha aparecerán el <strong>Código de Sesión Global</strong> (formato compacto <code>DR-XXXX-X</code>) y el <strong>PIN Criptográfico SPAKE2 de 8 caracteres</strong> (<code>XXXX-XXXX</code>). Puedes rotarlo manualmente en cualquier momento; además, tras <strong>3 intentos fallidos</strong> se rota automáticamente.</p>
+                <h4 data-i18n="s4.st3_t">Comparte el Código de Sesión y el PIN</h4>
+                <p data-i18n-html="s4.st3_d">En la tarjeta derecha aparecerán el <strong>Código de Sesión Global</strong> (formato compacto <code>DR-XXXX-X</code>) y el <strong>PIN Criptográfico SPAKE2 de 8 caracteres</strong> (<code>XXXX-XXXX</code>). Puedes rotarlo manualmente en cualquier momento; además, tras <strong>3 intentos fallidos</strong> se rota automáticamente.</p>
               </div>
             </li>
             <li class="step-item">
               <div class="step-num">4</div>
               <div class="step-body">
-                <h4>Aprueba la conexión en el diálogo TOFU</h4>
-                <p>Cuando el Huésped se autentica vía SPAKE2 + X25519, aparecerá un <strong>diálogo de confirmación</strong> mostrando el nombre del equipo, su estado TOFU (<em>Equipo Conocido</em>, <em>Nuevo Equipo</em> o <em>Alerta de Clave Cambiada</em>) y la huella de sesión. Al pulsar <strong>Aceptar Conexión</strong>, se abre <strong>DeskRemote Studio</strong> en modo sesión única.</p>
+                <h4 data-i18n="s4.st4_t">Aprueba la conexión en el diálogo TOFU</h4>
+                <p data-i18n-html="s4.st4_d">Cuando el Huésped se autentica vía SPAKE2 + X25519, aparecerá un <strong>diálogo de confirmación</strong> mostrando el nombre del equipo, su estado TOFU (<em>Equipo Conocido</em>, <em>Nuevo Equipo</em> o <em>Alerta de Clave Cambiada</em>) y la huella de sesión. Al pulsar <strong>Aceptar Conexión</strong>, se abre <strong>DeskRemote Studio</strong> en modo sesión única.</p>
               </div>
             </li>
             <li class="step-item">
               <div class="step-num">5</div>
               <div class="step-body">
-                <h4>Destruye el servidor al terminar</h4>
-                <p>Pulsa <strong>Detener Servidor Temporal</strong> (o cierra la aplicación). El puerto local y el túnel WAN se cierran inmediatamente, sin dejar procesos ni puertos expuestos.</p>
+                <h4 data-i18n="s4.st5_t">Destruye el servidor al terminar</h4>
+                <p data-i18n-html="s4.st5_d">Pulsa <strong>Detener Servidor Temporal</strong> (o cierra la aplicación). El puerto local y el túnel WAN se cierran inmediatamente, sin dejar procesos ni puertos expuestos.</p>
               </div>
             </li>
           </ol>
@@ -1466,8 +1501,8 @@ pip install -r requirements.txt</pre>
           <div class="callout success">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4.5,12.5 9.5,17.5 19.5,6.5"/></svg>
             <div>
-              <div class="callout-title">Alternativa LAN simultánea</div>
-              <p>Incluso en modo Global, la tarjeta muestra también la <strong>Dirección LAN alternativa</strong> (<code>192.168.x.x:puerto</code>). Si el Huésped está en la misma oficina o casa, puede pegar esa dirección para lograr latencia mínima sin pasar por Internet.</p>
+              <div class="callout-title" data-i18n="s4.callout_t">Alternativa LAN simultánea</div>
+              <p data-i18n-html="s4.callout_d">Incluso en modo Global, la tarjeta muestra también la <strong>Dirección LAN alternativa</strong> (<code>192.168.x.x:puerto</code>). Si el Huésped está en la misma oficina o casa, puede pegar esa dirección para lograr latencia mínima sin pasar por Internet.</p>
             </div>
           </div>
         </section>
@@ -1480,10 +1515,10 @@ pip install -r requirements.txt</pre>
             <div class="sec-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="12.5" rx="2"/><line x1="8.5" y1="20.5" x2="15.5" y2="20.5"/><line x1="12" y1="16" x2="12" y2="20.5"/></svg>
             </div>
-            <h2>5. Guía del Huésped — Conceder Acceso Seguro</h2>
+            <h2 data-i18n="s5.title">5. Guía del Huésped — Conceder Acceso Seguro</h2>
           </div>
 
-          <p>
+          <p data-i18n-html="s5.p1">
             En el equipo <strong>Huésped</strong> que va a ser controlado remotamente no se requiere configuración de red ni permisos de router:
           </p>
 
@@ -1491,22 +1526,22 @@ pip install -r requirements.txt</pre>
             <li class="step-item">
               <div class="step-num">1</div>
               <div class="step-body">
-                <h4>Introduce el Código de Sesión y el PIN</h4>
-                <p>Abre la pestaña <strong>Huésped (Dar Acceso)</strong>, pega el código <code>DR-...</code> (o <code>IP:puerto</code>) y el PIN de 6 caracteres proporcionados por el Anfitrión.</p>
+                <h4 data-i18n="s5.st1_t">Introduce el Código de Sesión y el PIN</h4>
+                <p data-i18n-html="s5.st1_d">Abre la pestaña <strong>Huésped (Dar Acceso)</strong>, pega el código <code>DR-...</code> (o <code>IP:puerto</code>) y el PIN criptográfico de 8 caracteres proporcionados por el Anfitrión.</p>
               </div>
             </li>
             <li class="step-item">
               <div class="step-num">2</div>
               <div class="step-body">
-                <h4>Autoriza la conexión</h4>
-                <p>Pulsa <strong>Conectar y Compartir Acceso Total</strong>. En segundos verás el indicador verde <code>CONTROL ACTIVO POR: [Nombre del Anfitrión]</code> junto con la <strong>Huella E2EE verificada</strong> (<code>XXXX-XXXX-XXXX-XXXX</code>).</p>
+                <h4 data-i18n="s5.st2_t">Autoriza la conexión</h4>
+                <p data-i18n-html="s5.st2_d">Pulsa <strong>Conectar y Compartir Acceso Total</strong>. En segundos verás el indicador verde <code>CONTROL ACTIVO POR: [Nombre del Anfitrión]</code> junto con la <strong>Huella E2EE verificada</strong> (<code>XXXX-XXXX-XXXX-XXXX</code>).</p>
               </div>
             </li>
             <li class="step-item">
               <div class="step-num">3</div>
               <div class="step-body">
-                <h4>Supervisa en tiempo real o ajusta permisos</h4>
-                <p>Por defecto, los 5 interruptores están activos para otorgar <strong>acceso total</strong> (Pantalla, Ratón/Teclado, Archivos, Terminal/Sistema y Portapapeles). Puedes desactivar cualquiera en vivo o pulsar <strong>Revocar Acceso y Desconectar</strong> en cualquier momento.</p>
+                <h4 data-i18n="s5.st3_t">Supervisa en tiempo real o ajusta permisos</h4>
+                <p data-i18n-html="s5.st3_d">Por defecto, los 5 interruptores están activos para otorgar <strong>acceso total</strong> (Pantalla, Ratón/Teclado, Archivos, Terminal/Sistema y Portapapeles). Puedes desactivar cualquiera en vivo o pulsar <strong>Revocar Acceso y Desconectar</strong> en cualquier momento.</p>
               </div>
             </li>
           </ol>
@@ -1514,8 +1549,8 @@ pip install -r requirements.txt</pre>
           <div class="callout accent">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12,2.5 20,5.8 20,11.8 16.8,17.5 12,21.5 7.2,17.5 4,11.8 4,5.8"/><polyline points="9,12 11.2,14.2 15.5,9.8"/></svg>
             <div>
-              <div class="callout-title">Auditoría transparente para el Huésped</div>
-              <p>Todas las operaciones sensibles realizadas por el Anfitrión (comandos en terminal, transferencia de archivos, eliminación, finalización de procesos o acciones de energía) aparecen instantáneamente con marca de tiempo en el <strong>Registro de Auditoría</strong> del Huésped.</p>
+              <div class="callout-title" data-i18n="s5.callout_t">Auditoría transparente para el Huésped</div>
+              <p data-i18n-html="s5.callout_d">Todas las operaciones sensibles realizadas por el Anfitrión (comandos en terminal, transferencia de archivos, eliminación, finalización de procesos o acciones de energía) aparecen instantáneamente con marca de tiempo en el <strong>Registro de Auditoría</strong> del Huésped.</p>
             </div>
           </div>
         </section>
@@ -1528,10 +1563,10 @@ pip install -r requirements.txt</pre>
             <div class="sec-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12,3 21,8 12,13 3,8"/><polyline points="3,13 12,18 21,13"/><polyline points="3,17.5 12,22 21,17.5"/></svg>
             </div>
-            <h2>6. DeskRemote Studio — Acceso Total al Huésped</h2>
+            <h2 data-i18n="s6.title">6. DeskRemote Studio — Acceso Total al Huésped</h2>
           </div>
 
-          <p>
+          <p data-i18n-html="s6.p1">
             Al establecerse una sesión cifrada, el Anfitrión obtiene la consola dedicada <strong>DeskRemote Studio</strong> con cinco módulos integrados en la barra superior. Explora cada módulo a continuación:
           </p>
 
@@ -1539,53 +1574,53 @@ pip install -r requirements.txt</pre>
             <div class="tab-bar" role="tablist">
               <button class="tab-btn active" data-tab="t-screen" role="tab">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="3.5" width="19" height="12.5" rx="2"/><line x1="12" y1="16" x2="12" y2="20.5"/></svg>
-                Escritorio
+                <span data-i18n="s6.tab1">Escritorio</span>
               </button>
               <button class="tab-btn" data-tab="t-files" role="tab">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3,6 9.5,6 11.5,8.5 21,8.5 21,19 3,19"/></svg>
-                Archivos
+                <span data-i18n="s6.tab2">Archivos</span>
               </button>
               <button class="tab-btn" data-tab="t-shell" role="tab">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="4" width="19" height="16" rx="2.2"/><polyline points="6.5,9.5 10,12.5 6.5,15.5"/><line x1="12" y1="15.5" x2="17.5" y2="15.5"/></svg>
-                Terminal
+                <span data-i18n="s6.tab3">Terminal</span>
               </button>
               <button class="tab-btn" data-tab="t-sys" role="tab">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="2.5,12.5 6.5,12.5 9.2,5 14.2,19 17.2,12.5 21.5,12.5"/></svg>
-                Sistema y Procesos
+                <span data-i18n="s6.tab4">Sistema y Procesos</span>
               </button>
               <button class="tab-btn" data-tab="t-chat" role="tab">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3.5,4.5 20.5,4.5 20.5,16.5 9,16.5 4.5,20.5 4.5,16.5 3.5,16.5"/></svg>
-                Chat y Utilidades
+                <span data-i18n="s6.tab5">Chat y Utilidades</span>
               </button>
             </div>
 
             <!-- Panel: Screen -->
             <div class="tab-panel active" id="t-screen">
-              <p>
+              <p data-i18n-html="s6.scr_p1">
                 Ofrece visualización en vivo con motor <strong>Delta-Frame</strong> (solo transmite las regiones que cambian en pantalla) y mapeo normalizado de coordenadas para precisión exacta en monitores HiDPI y configuraciones multipantalla.
               </p>
               <ul>
-                <li><strong>Control de Ratón y Teclado:</strong> Haz clic dentro del lienzo para capturar el foco del teclado. Soporta clic izquierdo/derecho/central, doble clic, arrastrar y soltar, rueda de desplazamiento, modificadores y teclas de función <code>F1–F12</code>.</li>
-                <li><strong>Selector Multi-Monitor:</strong> Cambia dinámicamente entre <em>Monitor 1</em>, <em>Monitor 2</em> o <em>Todos los monitores</em> desde el menú desplegable superior.</li>
-                <li><strong>Barra de Telemetría Inferior:</strong> Muestra resolución remota, tipo de último paquete (<code>FULL</code> o <code>DELTA WxH</code>), cuadros por segundo (<code>FPS</code>) y ancho de banda real (<code>KB/s</code>).</li>
+                <li data-i18n-html="s6.scr_li1"><strong>Control de Ratón y Teclado:</strong> Haz clic dentro del lienzo para capturar el foco del teclado. Soporta clic izquierdo/derecho/central, doble clic, arrastrar y soltar, rueda de desplazamiento, modificadores y teclas de función <code>F1–F12</code>.</li>
+                <li data-i18n-html="s6.scr_li2"><strong>Selector Multi-Monitor:</strong> Cambia dinámicamente entre <em>Monitor 1</em>, <em>Monitor 2</em> o <em>Todos los monitores</em> desde el menú desplegable superior.</li>
+                <li data-i18n-html="s6.scr_li3"><strong>Barra de Telemetría Inferior:</strong> Muestra resolución remota, tipo de último paquete (<code>FULL</code> o <code>DELTA WxH</code>), cuadros por segundo (<code>FPS</code>) y ancho de banda real (<code>KB/s</code>).</li>
               </ul>
 
               <div class="table-wrap">
                 <table>
                   <thead>
-                    <tr><th>Preset de Calidad</th><th>Calidad JPEG</th><th>FPS Máx.</th><th>Escala</th><th>Uso Recomendado</th></tr>
+                    <tr><th data-i18n="s6.q_th1">Preset de Calidad</th><th data-i18n="s6.q_th2">Calidad JPEG</th><th data-i18n="s6.q_th3">FPS Máx.</th><th data-i18n="s6.q_th4">Escala</th><th data-i18n="s6.q_th5">Uso Recomendado</th></tr>
                   </thead>
                   <tbody>
-                    <tr><td><strong>Baja (Ahorro)</strong></td><td>40%</td><td>12 FPS</td><td>65%</td><td>Conexiones lentas o datos móviles limitados</td></tr>
-                    <tr><td><strong>Balanceada</strong></td><td>62%</td><td>20 FPS</td><td>85%</td><td>Soporte diario sobre Internet (valor por defecto)</td></tr>
-                    <tr><td><strong>Alta (Nítida)</strong></td><td>78%</td><td>24 FPS</td><td>100%</td><td>Texto pequeño, hojas de cálculo y programación</td></tr>
-                    <tr><td><strong>Ultra</strong></td><td>90%</td><td>30 FPS</td><td>100%</td><td>Red local (LAN) o fibra de alta velocidad</td></tr>
+                    <tr><td data-i18n-html="s6.q_r1c1"><strong>Baja (Ahorro)</strong></td><td>40%</td><td>12 FPS</td><td>65%</td><td data-i18n="s6.q_r1c5">Conexiones lentas o datos móviles limitados</td></tr>
+                    <tr><td data-i18n-html="s6.q_r2c1"><strong>Balanceada</strong></td><td>62%</td><td>20 FPS</td><td>85%</td><td data-i18n="s6.q_r2c5">Soporte diario sobre Internet (valor por defecto)</td></tr>
+                    <tr><td data-i18n-html="s6.q_r3c1"><strong>Alta (Nítida)</strong></td><td>78%</td><td>24 FPS</td><td>100%</td><td data-i18n="s6.q_r3c5">Texto pequeño, hojas de cálculo y programación</td></tr>
+                    <tr><td data-i18n-html="s6.q_r4c1"><strong>Ultra</strong></td><td>90%</td><td>30 FPS</td><td>100%</td><td data-i18n="s6.q_r4c5">Red local (LAN) o fibra de alta velocidad</td></tr>
                   </tbody>
                 </table>
               </div>
 
-              <h3>Atajos del Sistema Disponibles en la Barra Superior</h3>
-              <p>
+              <h3 data-i18n="s6.scr_h3">Atajos del Sistema Disponibles en la Barra Superior</h3>
+              <p data-i18n-html="s6.scr_p2">
                 Dado que Windows intercepta localmente combinaciones como <kbd>Win</kbd> o <kbd>Alt</kbd>+<kbd>Tab</kbd>, usa el selector <strong>Atajos</strong> de la barra superior para enviarlas directamente al Huésped:
                 <kbd>Win</kbd>, <kbd>Alt+Tab</kbd>, <kbd>Ctrl+Shift+Esc</kbd>, <kbd>Win+R</kbd>, <kbd>Win+D</kbd>, <kbd>Win+E</kbd>, <kbd>Alt+F4</kbd> y <kbd>Win+L</kbd> (Bloquear PC).
               </p>
@@ -1593,37 +1628,37 @@ pip install -r requirements.txt</pre>
 
             <!-- Panel: Files -->
             <div class="tab-panel" id="t-files">
-              <p>
+              <p data-i18n="s6.files_p1">
                 Explorador remoto completo del sistema de archivos del Huésped sin necesidad de compartir carpetas por red ni configurar FTP/SMB.
               </p>
               <ul>
-                <li><strong>Navegación Rápida:</strong> Botones automáticos para <em>Usuario</em>, <em>Escritorio</em>, <em>Documentos</em>, <em>Descargas</em> y todas las unidades montadas (<code>C:\</code>, <code>D:\</code>, etc.).</li>
-                <li><strong>Subir y Descargar con Integridad SHA-256:</strong> Los archivos se dividen en bloques binarios de 256 KiB cifrados con AES-256-GCM y al finalizar se verifica automáticamente su hash criptográfico <strong>SHA-256</strong>.</li>
-                <li><strong>Gestión Directa:</strong> Haz doble clic en una carpeta para abrirla o en un archivo para ejecutarlo/abrirlo en el Huésped; crea carpetas nuevas con <strong>Carpeta</strong> o elimina elementos con el icono de papelera (con confirmación).</li>
+                <li data-i18n-html="s6.files_li1"><strong>Navegación Rápida:</strong> Botones automáticos para <em>Usuario</em>, <em>Escritorio</em>, <em>Documentos</em>, <em>Descargas</em> y todas las unidades montadas (<code>C:\</code>, <code>D:\</code>, etc.).</li>
+                <li data-i18n-html="s6.files_li2"><strong>Subir y Descargar con Integridad SHA-256:</strong> Los archivos se dividen en bloques binarios de 256 KiB cifrados con AES-256-GCM y al finalizar se verifica automáticamente su hash criptográfico <strong>SHA-256</strong>.</li>
+                <li data-i18n-html="s6.files_li3"><strong>Gestión Directa:</strong> Haz doble clic en una carpeta para abrirla o en un archivo para ejecutarlo/abrirlo en el Huésped; crea carpetas nuevas con <strong>Carpeta</strong> o elimina elementos con el icono de papelera (con confirmación).</li>
               </ul>
             </div>
 
             <!-- Panel: Terminal -->
             <div class="tab-panel" id="t-shell">
-              <p>
+              <p data-i18n-html="s6.shell_p1">
                 Consola remota cifrada que ejecuta comandos directamente en <strong>PowerShell</strong> (en Windows) o <strong>Bash</strong> (en macOS/Linux) en el equipo Huésped.
               </p>
               <ul>
-                <li><strong>Directorio Persistente:</strong> El comando <code>cd ruta</code> actualiza el directorio de trabajo (<code>cwd</code>) mostrado en la cabecera y se conserva entre comandos sucesivos.</li>
-                <li><strong>Historial de Comandos:</strong> Utiliza las teclas <kbd>↑</kbd> y <kbd>↓</kbd> en la barra de entrada para reutilizar comandos anteriores rápidamente.</li>
-                <li><strong>Salida Separada:</strong> Captura tanto <code>stdout</code> como <code>[stderr]</code> con un límite de seguridad de 30 segundos por comando no interactivo.</li>
+                <li data-i18n-html="s6.shell_li1"><strong>Directorio Persistente:</strong> El comando <code>cd ruta</code> actualiza el directorio de trabajo (<code>cwd</code>) mostrado en la cabecera y se conserva entre comandos sucesivos.</li>
+                <li data-i18n-html="s6.shell_li2"><strong>Historial de Comandos:</strong> Utiliza las teclas <kbd>↑</kbd> y <kbd>↓</kbd> en la barra de entrada para reutilizar comandos anteriores rápidamente.</li>
+                <li data-i18n-html="s6.shell_li3"><strong>Salida Separada:</strong> Captura tanto <code>stdout</code> como <code>[stderr]</code> con un límite de seguridad de 30 segundos por comando no interactivo.</li>
               </ul>
             </div>
 
             <!-- Panel: System -->
             <div class="tab-panel" id="t-sys">
-              <p>
+              <p data-i18n="s6.sys_p1">
                 Panel de diagnóstico y administración operativa del equipo Huésped en tiempo real:
               </p>
               <ul>
-                <li><strong>Tarjetas de Telemetría:</strong> Porcentaje y núcleos de <strong>CPU</strong>, uso de <strong>Memoria RAM</strong> (GB usados/totales) y ocupación del <strong>Disco Principal</strong>.</li>
-                <li><strong>Administrador de Procesos:</strong> Lista los procesos ordenados por consumo de memoria con botón <strong>Finalizar</strong> por PID (protegiendo el propio proceso de DeskRemote para evitar desconexiones accidentales).</li>
-                <li><strong>Control de Energía:</strong> Acciones directas con diálogo de confirmación para <strong>Bloquear Pantalla</strong>, <strong>Reiniciar Huésped</strong> (5s) o <strong>Apagar Huésped</strong> (5s).</li>
+                <li data-i18n-html="s6.sys_li1"><strong>Tarjetas de Telemetría:</strong> Porcentaje y núcleos de <strong>CPU</strong>, uso de <strong>Memoria RAM</strong> (GB usados/totales) y ocupación del <strong>Disco Principal</strong>.</li>
+                <li data-i18n-html="s6.sys_li2"><strong>Administrador de Procesos:</strong> Lista los procesos ordenados por consumo de memoria con botón <strong>Finalizar</strong> por PID (protegiendo el propio proceso de DeskRemote para evitar desconexiones accidentales).</li>
+                <li data-i18n-html="s6.sys_li3"><strong>Control de Energía:</strong> Acciones directas con diálogo de confirmación para <strong>Bloquear Pantalla</strong>, <strong>Reiniciar Huésped</strong> (5s) o <strong>Apagar Huésped</strong> (5s).</li>
               </ul>
             </div>
 
@@ -1633,19 +1668,19 @@ pip install -r requirements.txt</pre>
                 <div class="card">
                   <div class="card-head">
                     <div class="card-ico info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="8.5" y="3" width="7" height="3.8" rx="1"/></svg></div>
-                    <h4>Portapapeles Bidireccional</h4>
+                    <h4 data-i18n="s6.chat_c1_t">Portapapeles Bidireccional</h4>
                   </div>
-                  <p>Pulsa el icono de portapapeles en la barra superior para <strong>Enviar tu portapapeles al Huésped</strong> o <strong>Obtener el portapapeles del Huésped</strong> en un clic.</p>
+                  <p data-i18n-html="s6.chat_c1_d">Pulsa el icono de portapapeles en la barra superior para <strong>Enviar tu portapapeles al Huésped</strong> o <strong>Obtener el portapapeles del Huésped</strong> en un clic.</p>
                 </div>
                 <div class="card">
                   <div class="card-head">
                     <div class="card-ico success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="6.5" width="19" height="13" rx="2.5"/><circle cx="12" cy="13" r="3.4"/></svg></div>
-                    <h4>Captura PNG sin Pérdida</h4>
+                    <h4 data-i18n="s6.chat_c2_t">Captura PNG sin Pérdida</h4>
                   </div>
-                  <p>Pulsa el icono de cámara para solicitar al Huésped una captura en resolución nativa sin compresión JPEG y guardarla localmente como archivo <code>.png</code>.</p>
+                  <p data-i18n-html="s6.chat_c2_d">Pulsa el icono de cámara para solicitar al Huésped una captura en resolución nativa sin compresión JPEG y guardarla localmente como archivo <code>.png</code>.</p>
                 </div>
               </div>
-              <p style="margin-top:14px;margin-bottom:0;">
+              <p style="margin-top:14px;margin-bottom:0;" data-i18n-html="s6.chat_p2">
                 Además, la pestaña <strong>Chat</strong> permite coordinar instrucciones con el usuario del equipo Huésped mediante mensajes de texto cifrados bajo la misma sesión AES-256-GCM.
               </p>
             </div>
@@ -1660,10 +1695,10 @@ pip install -r requirements.txt</pre>
             <div class="sec-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8.5" width="10" height="7" rx="3.5"/><rect x="11" y="8.5" width="10" height="7" rx="3.5"/></svg>
             </div>
-            <h2>7. Conexión Directa (Modo Clásico Opcional)</h2>
+            <h2 data-i18n="s7.title">7. Conexión Directa (Modo Clásico Opcional)</h2>
           </div>
 
-          <p>
+          <p data-i18n-html="s7.p1">
             Si prefieres el flujo tradicional (similar a AnyDesk clásico, donde el equipo a controlar abre su propia escucha temporal y el técnico se conecta hacia él), utiliza la pestaña <strong>Conexión Directa</strong>:
           </p>
 
@@ -1671,16 +1706,16 @@ pip install -r requirements.txt</pre>
             <div class="card">
               <div class="card-head">
                 <div class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14 0"/><path d="M8.5 16a6 6 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor" stroke="none"/></svg></div>
-                <h4>En el Huésped: Escuchar</h4>
+                <h4 data-i18n="s7.c1_t">En el Huésped: Escuchar</h4>
               </div>
-              <p>Pulsa <strong>Abrir Escucha Temporal</strong> en la tarjeta derecha. Se generará un Código <code>DR-...</code> y un PIN para entregárselo al Anfitrión.</p>
+              <p data-i18n-html="s7.c1_d">Pulsa <strong>Abrir Escucha Temporal</strong> en la tarjeta derecha. Se generarán un <strong>Código de Sesión</strong> (<code>DR-...</code>) y un <strong>PIN</strong> en bloques individuales con botones para copiar cada valor al portapapeles o <strong>Copiar Invitación Completa</strong> en un clic.</p>
             </div>
             <div class="card">
               <div class="card-head">
                 <div class="card-ico info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6.5,4.5 19.5,12 6.5,19.5"/></svg></div>
-                <h4>En el Anfitrión: Conectar</h4>
+                <h4 data-i18n="s7.c2_t">En el Anfitrión: Conectar</h4>
               </div>
-              <p>Introduce el Código y PIN del Huésped en la tarjeta izquierda y pulsa <strong>Conectar y Controlar</strong> para abrir DeskRemote Studio al instante.</p>
+              <p data-i18n-html="s7.c2_d">Introduce el Código y PIN del Huésped en la tarjeta izquierda y pulsa <strong>Conectar y Controlar</strong> para abrir DeskRemote Studio al instante.</p>
             </div>
           </div>
         </section>
@@ -1693,10 +1728,10 @@ pip install -r requirements.txt</pre>
             <div class="sec-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12,2.5 20,5.8 20,11.8 16.8,17.5 12,21.5 7.2,17.5 4,11.8 4,5.8"/><polyline points="9,12 11.2,14.2 15.5,9.8"/></svg>
             </div>
-            <h2>8. Seguridad, Cifrado E2EE y Privacidad</h2>
+            <h2 data-i18n="s8.title">8. Seguridad, Cifrado E2EE y Privacidad</h2>
           </div>
 
-          <p>
+          <p data-i18n="s8.p1">
             Toda la información transmitida —incluyendo cada fotograma de video, pulsación de teclado, movimiento de ratón, archivo, comando de terminal, portapapeles y chat— se cifra extremo a extremo antes de salir del equipo. Ningún servidor túnel intermedio puede inspeccionar, modificar o inyectar datos.
           </p>
 
@@ -1706,26 +1741,26 @@ pip install -r requirements.txt</pre>
                 <div class="card-ico success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M7.5 10.5V8a4.5 4.5 0 0 1 9 0v2.5"/></svg></div>
                 <h4>X25519 + PFS</h4>
               </div>
-              <p>Cada sesión genera claves efímeras X25519 desechables. Comprometer claves futuras no permite descifrar tráfico pasado.</p>
+              <p data-i18n="s8.c1_d">Cada sesión genera claves efímeras X25519 desechables. Comprometer claves futuras no permite descifrar tráfico pasado.</p>
             </div>
             <div class="card">
               <div class="card-head">
                 <div class="card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12,2.5 20,5.8 20,11.8 12,21.5 4,11.8 4,5.8"/><polyline points="9,12 11.2,14.2 15.5,9.8"/></svg></div>
                 <h4>SPAKE2 + scrypt + TOFU</h4>
               </div>
-              <p>PAKE RFC 9382 sobre P-256 con <code>scrypt</code> (32 MiB) y PIN de 8 caracteres: elimina ataques de diccionario offline incluso ante un túnel MitM activo, reforzado con aprobación TOFU y bloqueo tras 3 fallos.</p>
+              <p data-i18n-html="s8.c2_d">PAKE RFC 9382 sobre P-256 con <code>scrypt</code> (32 MiB) y PIN de 8 caracteres: elimina ataques de diccionario offline incluso ante un túnel MitM activo, reforzado con aprobación TOFU y bloqueo tras 3 fallos.</p>
             </div>
             <div class="card">
               <div class="card-head">
                 <div class="card-ico info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="8.5,12.5 11,15 16,9.5"/></svg></div>
                 <h4>AES-256-GCM AEAD</h4>
               </div>
-              <p>Cifrado autenticado con claves independientes por dirección, nonces monotónicos de 96 bits contra <em>replay attacks</em> y AAD por trama.</p>
+              <p data-i18n-html="s8.c3_d">Cifrado autenticado con claves independientes por dirección, nonces monotónicos de 96 bits contra <em>replay attacks</em> y AAD por trama.</p>
             </div>
           </div>
 
-          <h3>Verificación Visual de Huella Digital (Fingerprint)</h3>
-          <p>
+          <h3 data-i18n="s8.h3">Verificación Visual de Huella Digital (Fingerprint)</h3>
+          <p data-i18n-html="s8.p2">
             Al establecerse la sesión, tanto el título de <strong>DeskRemote Studio</strong> en el Anfitrión como el panel de estado del <strong>Huésped</strong> muestran una huella criptográfica de 16 caracteres hexadecimales (por ejemplo, <code>DEB9-09FA-AB1B-F0CA</code>).
             Si ambos usuarios confirman por voz o chat que la huella coincide exactamente, existe garantía matemática de ausencia de intermediarios.
           </p>
@@ -1733,8 +1768,8 @@ pip install -r requirements.txt</pre>
           <div class="callout warning">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.8 1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.8a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13.5"/><circle cx="12" cy="17" r="0.8" fill="currentColor" stroke="none"/></svg>
             <div>
-              <div class="callout-title">Buenas Prácticas Operativas</div>
-              <p>Nunca compartas el PIN en canales públicos. Detén siempre el Servidor Temporal cuando finalice el soporte y, si trabajas como Huésped, revoca la sesión en cuanto termine la intervención técnica.</p>
+              <div class="callout-title" data-i18n="s8.callout_t">Buenas Prácticas Operativas</div>
+              <p data-i18n="s8.callout_d">Nunca compartas el PIN en canales públicos. Detén siempre el Servidor Temporal cuando finalice el soporte y, si trabajas como Huésped, revoca la sesión en cuanto termine la intervención técnica.</p>
             </div>
           </div>
         </section>
@@ -1747,10 +1782,10 @@ pip install -r requirements.txt</pre>
             <div class="sec-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/></svg>
             </div>
-            <h2>9. Conectividad Global (WAN) y Configuración de Red</h2>
+            <h2 data-i18n="s9.title">9. Conectividad Global (WAN) y Configuración de Red</h2>
           </div>
 
-          <p>
+          <p data-i18n="s9.p1">
             DeskRemote incluye un motor de exposición multi-estrategia para que el servidor temporal del Anfitrión sea alcanzable desde cualquier lugar del mundo sin abrir puertos manualmente:
           </p>
 
@@ -1758,49 +1793,49 @@ pip install -r requirements.txt</pre>
             <table>
               <thead>
                 <tr>
-                  <th>Modo en la Interfaz</th>
-                  <th>Mecanismo Interno</th>
-                  <th>Alcance</th>
-                  <th>Ideal Para</th>
+                  <th data-i18n="s9.th1">Modo en la Interfaz</th>
+                  <th data-i18n="s9.th2">Mecanismo Interno</th>
+                  <th data-i18n="s9.th3">Alcance</th>
+                  <th data-i18n="s9.th4">Ideal Para</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><strong>Automático Global</strong></td>
-                  <td>Cascada: Bore → SSH Pinggy → UPnP → LAN</td>
-                  <td>Internet + LAN</td>
-                  <td>Uso general sin configuración (recomendado)</td>
+                  <td data-i18n-html="s9.r1c1"><strong>Automático Global</strong></td>
+                  <td data-i18n="s9.r1c2">Cascada: Bore → SSH Pinggy → UPnP → LAN</td>
+                  <td data-i18n="s9.r1c3">Internet + LAN</td>
+                  <td data-i18n="s9.r1c4">Uso general sin configuración (recomendado)</td>
                 </tr>
                 <tr>
-                  <td><strong>Túnel Global Bore</strong></td>
-                  <td>Cliente nativo Python puro del protocolo <code>bore</code> (puerto 7835)</td>
-                  <td>Internet Global</td>
-                  <td>Máxima velocidad TCP y códigos ultra-cortos (<code>DR-XXXX-X</code>)</td>
+                  <td data-i18n-html="s9.r2c1"><strong>Túnel Global Bore</strong></td>
+                  <td data-i18n-html="s9.r2c2">Cliente nativo Python puro del protocolo <code>bore</code> (puerto 7835)</td>
+                  <td data-i18n="s9.r2c3">Internet Global</td>
+                  <td data-i18n-html="s9.r2c4">Máxima velocidad TCP y códigos ultra-cortos (<code>DR-XXXX-X</code>)</td>
                 </tr>
                 <tr>
-                  <td><strong>Túnel SSH Pinggy / Serveo</strong></td>
-                  <td>Túnel reverso vía OpenSSH nativo del sistema (puerto 443/22)</td>
-                  <td>Internet Global</td>
-                  <td>Redes corporativas que bloquean puertos no-HTTPS</td>
+                  <td data-i18n-html="s9.r3c1"><strong>Túnel SSH Pinggy / Serveo</strong></td>
+                  <td data-i18n="s9.r3c2">Túnel reverso vía OpenSSH nativo del sistema (puerto 443/22)</td>
+                  <td data-i18n="s9.r3c3">Internet Global</td>
+                  <td data-i18n="s9.r3c4">Redes corporativas que bloquean puertos no-HTTPS</td>
                 </tr>
                 <tr>
-                  <td><strong>Router UPnP Automático</strong></td>
-                  <td>SSDP + SOAP <code>AddPortMapping</code> directo en router</td>
-                  <td>Internet Directo</td>
-                  <td>Latencia directa sin intermediarios si tu ISP no usa CGNAT</td>
+                  <td data-i18n-html="s9.r4c1"><strong>Router UPnP Automático</strong></td>
+                  <td data-i18n-html="s9.r4c2">SSDP + SOAP <code>AddPortMapping</code> directo en router</td>
+                  <td data-i18n="s9.r4c3">Internet Directo</td>
+                  <td data-i18n="s9.r4c4">Latencia directa sin intermediarios si tu ISP no usa CGNAT</td>
                 </tr>
                 <tr>
-                  <td><strong>Solo Red Local (LAN)</strong></td>
-                  <td>Socket TCP directo sobre IPv4 local</td>
-                  <td>Misma red / VPN</td>
-                  <td>Máxima fluidez (30 FPS) en oficinas, hogares o Tailscale/VPN</td>
+                  <td data-i18n-html="s9.r5c1"><strong>Solo Red Local (LAN)</strong></td>
+                  <td data-i18n="s9.r5c2">Socket TCP directo sobre IPv4 local</td>
+                  <td data-i18n="s9.r5c3">Misma red / VPN</td>
+                  <td data-i18n="s9.r5c4">Máxima fluidez (30 FPS) en oficinas, hogares o Tailscale/VPN</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <h3>Servidor Bore Propio (Opcional para Empresas)</h3>
-          <p>
+          <h3 data-i18n="s9.h3">Servidor Bore Propio (Opcional para Empresas)</h3>
+          <p data-i18n-html="s9.p2">
             En la pestaña <strong>Seguridad y Red</strong> puedes reemplazar <code>bore.pub</code> por tu propio servidor <code>bore-server</code> auto-hospedado junto con un secreto HMAC opcional, manteniendo control total de la infraestructura de túnel.
           </p>
         </section>
@@ -1813,56 +1848,56 @@ pip install -r requirements.txt</pre>
             <div class="sec-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.8-2.5 2.2-2.5 3.6"/><circle cx="12" cy="17.2" r="0.9" fill="currentColor" stroke="none"/></svg>
             </div>
-            <h2>10. Solución de Problemas y Preguntas Frecuentes</h2>
+            <h2 data-i18n="s10.title">10. Solución de Problemas y Preguntas Frecuentes</h2>
           </div>
 
           <div class="accordion">
             <div class="acc-item open">
               <button class="acc-trigger">
-                <span>Aparece el mensaje “PIN incorrecto o intento de interceptación”</span>
+                <span data-i18n="s10.q1">Aparece el mensaje “PIN incorrecto o intento de interceptación”</span>
                 <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6,9 12,15 18,9"/></svg>
               </button>
-              <div class="acc-content">
+              <div class="acc-content" data-i18n-html="s10.a1">
                 Verifica que el PIN de 8 caracteres (<code>XXXX-XXXX</code>) esté escrito exactamente igual que en el Anfitrión (el sistema ignora espacios, guiones y mayúsculas/minúsculas). Recuerda que tras <strong>3 intentos fallidos</strong> el servidor rota el PIN automáticamente por seguridad.
               </div>
             </div>
 
             <div class="acc-item">
               <button class="acc-trigger">
-                <span>El servidor inicia en “Solo Red Local (LAN)” en lugar de Global</span>
+                <span data-i18n="s10.q2">El servidor inicia en “Solo Red Local (LAN)” en lugar de Global</span>
                 <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6,9 12,15 18,9"/></svg>
               </button>
-              <div class="acc-content">
+              <div class="acc-content" data-i18n-html="s10.a2">
                 Significa que la red del Anfitrión bloqueó la salida al puerto 7835 (Bore) y a SSH (443), y el router no soporta UPnP. Prueba seleccionar manualmente <strong>Túnel Global SSH (Pinggy)</strong> (utiliza el puerto 443 estándar) o revisa que el Firewall de Windows permita conexiones salientes a Python.
               </div>
             </div>
 
             <div class="acc-item">
               <button class="acc-trigger">
-                <span>La pantalla remota muestra “Pantalla Protegida / UAC”</span>
+                <span data-i18n="s10.q3">La pantalla remota muestra “Pantalla Protegida / UAC”</span>
                 <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6,9 12,15 18,9"/></svg>
               </button>
-              <div class="acc-content">
+              <div class="acc-content" data-i18n-html="s10.a3">
                 Windows aísla temporalmente la captura gráfica (<code>BitBlt</code>) cuando aparece un diálogo de Control de Cuentas de Usuario (UAC) o cuando la estación está bloqueada. DeskRemote muestra un aviso limpio y reintenta la captura automáticamente: en cuanto el usuario acepta el diálogo o desbloquea la sesión, el video en vivo regresa sin desconectarse. Para interactuar con ventanas de administrador, ejecuta DeskRemote como Administrador en el Huésped.
               </div>
             </div>
 
             <div class="acc-item">
               <button class="acc-trigger">
-                <span>¿Cómo mejorar la fluidez en conexiones lentas?</span>
+                <span data-i18n="s10.q4">¿Cómo mejorar la fluidez en conexiones lentas?</span>
                 <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6,9 12,15 18,9"/></svg>
               </button>
-              <div class="acc-content">
+              <div class="acc-content" data-i18n-html="s10.a4">
                 Dentro de <strong>DeskRemote Studio</strong>, cambia el selector de calidad superior a <strong>Baja (Ahorro)</strong> (escala 65%, 12 FPS, JPEG 40%). Gracias al motor Delta-Frame, mientras no haya video a pantalla completa, el consumo caerá a unos pocos KB/s.
               </div>
             </div>
 
             <div class="acc-item">
               <button class="acc-trigger">
-                <span>¿El Firewall de Windows pregunta al iniciar el Servidor Temporal?</span>
+                <span data-i18n="s10.q5">¿El Firewall de Windows pregunta al iniciar el Servidor Temporal?</span>
                 <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6,9 12,15 18,9"/></svg>
               </button>
-              <div class="acc-content">
+              <div class="acc-content" data-i18n-html="s10.a5">
                 Sí, la primera vez que el Anfitrión abre el socket local, Windows Defender Firewall puede solicitar permiso para <code>python.exe</code>. Permite el acceso en redes privadas si deseas aceptar conexiones directas en LAN; para el túnel Bore/SSH global solo se requiere acceso saliente.
               </div>
             </div>
@@ -1870,8 +1905,8 @@ pip install -r requirements.txt</pre>
         </section>
 
         <footer class="doc-footer">
-          <div><strong>DeskRemote v1.1</strong> — Escritorio Remoto Cifrado de Extremo a Extremo (E2EE v2)</div>
-          <div>Manual autocontenido • Paleta sincronizada con <code>deskremote/config.py</code></div>
+          <div data-i18n-html="footer.left"><strong>DeskRemote v1.1</strong> — Escritorio Remoto Cifrado de Extremo a Extremo (E2EE v2)</div>
+          <div data-i18n-html="footer.right">Manual autocontenido • Paleta sincronizada con <code>deskremote/config.py</code></div>
         </footer>
       </div>
     </main>
@@ -1880,6 +1915,8 @@ pip install -r requirements.txt</pre>
   <script>
     (function () {
       const root = document.documentElement;
+      const langToggle = document.getElementById("langToggle");
+      const langLabel = document.getElementById("langLabel");
       const themeToggle = document.getElementById("themeToggle");
       const themeLabel = document.getElementById("themeLabel");
       const themeIcon = document.getElementById("themeIcon");
@@ -1899,11 +1936,302 @@ pip install -r requirements.txt</pre>
         <line x1="18.8" y1="5.2" x2="17" y2="7"/><line x1="7" y1="17" x2="5.2" y2="18.8"/>`;
       const MOON_SVG = `<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>`;
 
+      /* 0. Bilingual i18n (Spanish default in DOM + English dictionary) */
+      const EN = {
+        "doc.title": "DeskRemote — Professional User Manual (v1.1)",
+        "mobile.open_menu": "Open menu",
+        "mobile.menu": "Menu",
+        "brand.sub": "User Manual • v1.1",
+        "search.placeholder": "Search section...",
+        "nav.grp_start": "Getting Started",
+        "nav.intro": "Introduction & Roles",
+        "nav.install": "Requirements & Setup",
+        "nav.ui": "Interface Overview",
+        "nav.grp_ops": "Operation & Control",
+        "nav.host": "Host Mode (Server)",
+        "nav.guest": "Guest Mode (Grant Access)",
+        "nav.studio": "DeskRemote Studio (Control)",
+        "nav.direct": "Direct Connection",
+        "nav.grp_sec": "Network & Security",
+        "nav.sec": "E2EE Encryption & Privacy",
+        "nav.net": "Global Connectivity (WAN)",
+        "nav.faq": "Troubleshooting",
+        "footer.lang_title": "Switch language (Spanish / English)",
+        "footer.theme_title": "Toggle light/dark theme",
+        "footer.pdf_title": "Print or save as PDF",
+        "common.copy": "Copy",
+        "common.copied": "Copied",
+        "hero.badge1": "Built-in Temporary Server",
+        "hero.badge3": "Global WAN & LAN Access",
+        "hero.title": "Professional User Manual",
+        "hero.desc": "Complete guide to installation, operation, remote administration, and security for <strong>DeskRemote</strong>: a modern Python remote desktop with full end-to-end encrypted access from any network.",
+        "hero.meta1": "Version: <strong>1.1.0</strong>",
+        "hero.meta2": "UI Engine: <strong>CustomTkinter</strong>",
+        "hero.meta3": "Encryption: <strong>SPAKE2 • X25519 • Ed25519 (DPAPI) • AES-256-GCM</strong>",
+        "hero.meta4": "Platforms: <strong>Windows / macOS / Linux</strong>",
+        "s1.title": "1. Introduction & Role Model",
+        "s1.p1": "<strong>DeskRemote</strong> is a remote support and administration solution inspired by the efficiency of AnyDesk. Unlike traditional tools that rely on permanent cloud servers or require manually forwarding ports on the remote router, DeskRemote lets the <strong>Host spin up an ephemeral temporary server on demand</strong> and publish it automatically to the Internet over encrypted tunnels.",
+        "s1.host_title": "Host System (Controller)",
+        "s1.host_desc": "The device from which remote control is performed. It launches the <strong>Temporary Server</strong>, generates the <strong>Session Code</strong> and <strong>one-time PIN</strong>, and once the Guest authenticates it opens <strong>DeskRemote Studio</strong> with full control over screen, mouse, keyboard, files, terminal, and processes.",
+        "s1.guest_title": "Guest System (Remote Device)",
+        "s1.guest_desc": "The device receiving support or administration. Simply enter the Code and PIN provided by the Host. Because it only makes an outbound connection, <strong>it works from any network</strong> (home Wi-Fi, 4G/5G, offices, or CGNAT) without configuring firewalls or routers.",
+        "svg.host_tag": "HOST (CONTROLLER)",
+        "svg.host_title": "Temporary TCP Server",
+        "svg.host_b1": "• Generates DR-XXXX-X Code",
+        "svg.host_b2": "• Generates ephemeral E2EE PIN",
+        "svg.host_b3": "• Opens DeskRemote Studio",
+        "svg.host_b4": "• Destroyed when session ends",
+        "svg.tunnel_tag": "ZERO-KNOWLEDGE WAN TUNNEL",
+        "svg.tunnel_cipher": "OPAQUE AES-256-GCM",
+        "svg.guest_tag": "GUEST (CONTROLLED)",
+        "svg.guest_title": "Full Control Agent",
+        "svg.guest_b1": "• Outbound connection (no ports)",
+        "svg.guest_b2": "• Delta-Frame screen capture",
+        "svg.guest_b3": "• Input, files & terminal",
+        "svg.guest_b4": "• Instant 1-click revocation",
+        "svg.e2ee_arc": "End-to-end negotiated keys (X25519 + Ed25519 + PIN)",
+        "s1.fig1": "Figure 1. Reverse-connection architecture with a Host Temporary Server and Zero-Knowledge encryption.",
+        "s2.title": "2. System Requirements & Installation",
+        "s2.th1": "Component",
+        "s2.th2": "Minimum Requirement",
+        "s2.th3": "Recommended",
+        "s2.r1c1": "<strong>Operating System</strong>",
+        "s2.r1c3": "Windows 11 (with native HiDPI support)",
+        "s2.r2c1": "<strong>Python Interpreter</strong>",
+        "s2.r2c2": "Python 3.10 or higher",
+        "s2.r2c3": "Python 3.12 – 3.15 (64-bit)",
+        "s2.r3c1": "<strong>Network Connection</strong>",
+        "s2.r3c2": "Local Network (LAN) or 2 Mbps Internet",
+        "s2.r3c3": "10+ Mbps for High/Ultra quality at 24–30 FPS",
+        "s2.r4c1": "<strong>Dependencies</strong>",
+        "s2.h3_1": "Terminal Installation (Windows PowerShell)",
+        "s2.code1_hdr": "PowerShell — Create virtual environment and install dependencies",
+        "s2.h3_2": "Run the Application & Verify System",
+        "s2.code2_hdr": "PowerShell — Launch DeskRemote",
+        "s2.code3_hdr": "PowerShell — Run automated test suite (optional)",
+        "s2.callout_title": "DPAPI-Protected Cryptographic Identity",
+        "s2.callout_desc": "When opening DeskRemote for the first time, the app automatically generates a persistent <strong>Ed25519</strong> key protected at rest with <strong>Windows DPAPI</strong> in <code>~/.deskremote/identity_ed25519.key</code>, creates the TOFU trust store (<code>known_peers.json</code>), saves your language preference in <code>settings.json</code>, and records security events in <code>~/.deskremote/logs/audit.log</code>.",
+        "s3.title": "3. Interface Overview",
+        "s3.p1": "DeskRemote uses a minimalist two-zone interface: a fixed <strong>navigation sidebar</strong> on the left (where you can inspect your device identity, switch language live between <strong>Español (ES) | English (EN)</strong>, and toggle Dark/Light theme) and a <strong>clean workspace</strong> organized into status and action cards.",
+        "s3.mock_title": "DeskRemote — E2EE Encrypted Remote Desktop",
+        "s3.mock_nav1": "Host",
+        "s3.mock_nav2": "Guest",
+        "s3.mock_nav3": "Direct Connection",
+        "s3.mock_nav4": "Security & Network",
+        "s3.mock_srv": "Temporary Server",
+        "s3.mock_scope": "Reach: Automatic Global (WAN)",
+        "s3.mock_btn": "Start Temporary Server",
+        "s3.mock_inv": "E2EE Encrypted Invitation",
+        "s3.c1_title": "1. Host (Control)",
+        "s3.c1_desc": "Main view to start the temporary server, choose the WAN/LAN tunnel strategy, and copy the Session Code + PIN invitation.",
+        "s3.c2_title": "2. Guest (Grant Access)",
+        "s3.c2_desc": "View to enter the Host's credentials, adjust live permissions, chat, review the audit log, and revoke access instantly.",
+        "s3.c3_title": "3. Direct Connection",
+        "s3.c3_desc": "Optional classic flow where the Guest opens a temporary listener (with quick clipboard copy buttons for Code, PIN, and full invitation) and the Host connects directly to its address.",
+        "s3.c4_title": "4. Security & Network",
+        "s3.c4_desc": "Displays the local Ed25519 identity, cryptographic specs, custom self-hosted Bore server settings, TOFU devices, and security log.",
+        "s4.title": "4. Host Guide — Create a Temporary Server",
+        "s4.p1": "Follow these steps on the <strong>Host</strong> device when you need to access and control a remote computer located on another network or city:",
+        "s4.st1_t": "Select network reach",
+        "s4.st1_d": "In the <strong>Host (Control)</strong> tab, leave <code>Automatic Global (Recommended)</code> selected. The engine will automatically attempt a global TCP tunnel (Bore → SSH Pinggy → UPnP) with local network fallback.",
+        "s4.st2_t": "Start the Temporary Server",
+        "s4.st2_d": "Click <strong>Start Temporary Server</strong>. DeskRemote opens an ephemeral local port, negotiates the public tunnel in a few seconds, and displays <code>GLOBAL ACCESS ACTIVE</code>.",
+        "s4.st3_t": "Share the Session Code and PIN",
+        "s4.st3_d": "The right card displays the <strong>Global Session Code</strong> (compact <code>DR-XXXX-X</code> format) and the <strong>8-character SPAKE2 Cryptographic PIN</strong> (<code>XXXX-XXXX</code>). You can rotate it manually at any time, and after <strong>3 failed attempts</strong> it rotates automatically.",
+        "s4.st4_t": "Approve the connection in the TOFU dialog",
+        "s4.st4_d": "Once the Guest authenticates via SPAKE2 + X25519, a <strong>confirmation dialog</strong> appears showing the device name, its TOFU status (<em>Verified Trusted Device</em>, <em>New Device</em>, or <em>Key Changed Alert</em>), and the session fingerprint. Clicking <strong>Accept Connection</strong> opens <strong>DeskRemote Studio</strong> in single-session mode.",
+        "s4.st5_t": "Destroy the server when finished",
+        "s4.st5_d": "Click <strong>Stop Temporary Server</strong> (or close the application). Both the local port and WAN tunnel close immediately, leaving no lingering processes or exposed ports.",
+        "s4.callout_t": "Simultaneous LAN alternative",
+        "s4.callout_d": "Even in Global mode, the card also shows the <strong>Alternative LAN address</strong> (<code>192.168.x.x:port</code>). If the Guest is in the same office or home, they can paste that address for lowest latency without going over the Internet.",
+        "s5.title": "5. Guest Guide — Grant Secure Access",
+        "s5.p1": "On the <strong>Guest</strong> device to be controlled remotely, no network setup or router permissions are required:",
+        "s5.st1_t": "Enter the Session Code and PIN",
+        "s5.st1_d": "Open the <strong>Guest (Grant Access)</strong> tab and paste the <code>DR-...</code> code (or <code>IP:port</code>) and the 8-character cryptographic PIN provided by the Host.",
+        "s5.st2_t": "Authorize the connection",
+        "s5.st2_d": "Click <strong>Connect & Share Full Access</strong>. Within seconds you will see the green banner <code>ACTIVE CONTROL BY: [Host Name]</code> along with the <strong>Verified E2EE fingerprint</strong> (<code>XXXX-XXXX-XXXX-XXXX</code>).",
+        "s5.st3_t": "Monitor in real time or adjust permissions",
+        "s5.st3_d": "By default, all 5 switches are enabled to grant <strong>full access</strong> (Screen, Mouse/Keyboard, Files, Terminal/System, and Clipboard). You can toggle any switch live or click <strong>Revoke Access & Disconnect</strong> at any moment.",
+        "s5.callout_t": "Transparent auditing for the Guest",
+        "s5.callout_d": "All sensitive operations performed by the Host (terminal commands, file transfers, deletions, ending processes, or power actions) appear immediately with timestamps in the Guest's <strong>Audit Log</strong>.",
+        "s6.title": "6. DeskRemote Studio — Full Access to the Guest",
+        "s6.p1": "Once an encrypted session is established, the Host gets the dedicated <strong>DeskRemote Studio</strong> console with five built-in modules on the top bar. Explore each module below:",
+        "s6.tab1": "Desktop",
+        "s6.tab2": "Files",
+        "s6.tab3": "Terminal",
+        "s6.tab4": "System & Processes",
+        "s6.tab5": "Chat & Utilities",
+        "s6.scr_p1": "Delivers live viewing powered by the <strong>Delta-Frame</strong> engine (streaming only changed screen regions) and normalized coordinate mapping for exact precision across HiDPI and multi-monitor setups.",
+        "s6.scr_li1": "<strong>Mouse & Keyboard Control:</strong> Click inside the canvas to capture keyboard focus. Supports left/right/middle click, double click, drag and drop, scroll wheel, modifiers, and <code>F1–F12</code> function keys.",
+        "s6.scr_li2": "<strong>Multi-Monitor Selector:</strong> Switch dynamically between <em>Monitor 1</em>, <em>Monitor 2</em>, or <em>All monitors</em> from the top dropdown.",
+        "s6.scr_li3": "<strong>Bottom Telemetry Bar:</strong> Displays remote resolution, last frame packet type (<code>FULL</code> or <code>DELTA WxH</code>), frames per second (<code>FPS</code>), and live bandwidth (<code>KB/s</code>).",
+        "s6.q_th1": "Quality Preset",
+        "s6.q_th2": "JPEG Quality",
+        "s6.q_th3": "Max FPS",
+        "s6.q_th4": "Scale",
+        "s6.q_th5": "Recommended Use",
+        "s6.q_r1c1": "<strong>Low (Saver)</strong>",
+        "s6.q_r1c5": "Slow connections or limited mobile data",
+        "s6.q_r2c1": "<strong>Balanced</strong>",
+        "s6.q_r2c5": "Everyday support over the Internet (default)",
+        "s6.q_r3c1": "<strong>High (Sharp)</strong>",
+        "s6.q_r3c5": "Small text, spreadsheets, and coding",
+        "s6.q_r4c1": "<strong>Ultra</strong>",
+        "s6.q_r4c5": "Local network (LAN) or high-speed fiber",
+        "s6.scr_h3": "System Shortcuts Available on the Top Bar",
+        "s6.scr_p2": "Because Windows intercepts combinations like <kbd>Win</kbd> or <kbd>Alt</kbd>+<kbd>Tab</kbd> locally, use the <strong>Shortcuts</strong> selector on the top bar to send them directly to the Guest: <kbd>Win</kbd>, <kbd>Alt+Tab</kbd>, <kbd>Ctrl+Shift+Esc</kbd>, <kbd>Win+R</kbd>, <kbd>Win+D</kbd>, <kbd>Win+E</kbd>, <kbd>Alt+F4</kbd>, and <kbd>Win+L</kbd> (Lock PC).",
+        "s6.files_p1": "Full remote file browser for the Guest's filesystem without sharing folders over the network or setting up FTP/SMB.",
+        "s6.files_li1": "<strong>Quick Navigation:</strong> Automatic buttons for <em>User</em>, <em>Desktop</em>, <em>Documents</em>, <em>Downloads</em>, and all mounted drives (<code>C:\\</code>, <code>D:\\</code>, etc.).",
+        "s6.files_li2": "<strong>Upload & Download with SHA-256 Integrity:</strong> Files are split into 256 KiB binary chunks encrypted with AES-256-GCM and automatically verified with a cryptographic <strong>SHA-256</strong> hash upon completion.",
+        "s6.files_li3": "<strong>Direct Management:</strong> Double-click a folder to open it or a file to launch/open it on the Guest; create new folders with <strong>Folder</strong> or remove items with the trash icon (with confirmation).",
+        "s6.shell_p1": "Encrypted remote console that runs commands directly in <strong>PowerShell</strong> (Windows) or <strong>Bash</strong> (macOS/Linux) on the Guest device.",
+        "s6.shell_li1": "<strong>Persistent Working Directory:</strong> Running <code>cd path</code> updates the working directory (<code>cwd</code>) shown in the header and persists across subsequent commands.",
+        "s6.shell_li2": "<strong>Command History:</strong> Use the <kbd>↑</kbd> and <kbd>↓</kbd> arrow keys in the input bar to recall previous commands quickly.",
+        "s6.shell_li3": "<strong>Separated Output:</strong> Captures both <code>stdout</code> and <code>[stderr]</code> with a 30-second safety timeout per non-interactive command.",
+        "s6.sys_p1": "Real-time diagnostics and operational administration panel for the Guest device:",
+        "s6.sys_li1": "<strong>Telemetry Cards:</strong> <strong>CPU</strong> percentage and threads, <strong>RAM Memory</strong> usage (used/total GB), and <strong>Primary Disk</strong> occupancy.",
+        "s6.sys_li2": "<strong>Process Manager:</strong> Lists active processes sorted by memory consumption with an <strong>End</strong> button per PID (protecting DeskRemote's own process to prevent accidental disconnects).",
+        "s6.sys_li3": "<strong>Power Controls:</strong> Direct actions with confirmation dialogs to <strong>Lock Screen</strong>, <strong>Restart Guest</strong> (5s), or <strong>Shut Down Guest</strong> (5s).",
+        "s6.chat_c1_t": "Bidirectional Clipboard",
+        "s6.chat_c1_d": "Click the clipboard icon on the top bar to <strong>Send your clipboard to Guest</strong> or <strong>Get Guest's clipboard</strong> in one click.",
+        "s6.chat_c2_t": "Lossless PNG Screenshot",
+        "s6.chat_c2_d": "Click the camera icon to request a native-resolution screenshot without JPEG compression from the Guest and save it locally as a <code>.png</code> file.",
+        "s6.chat_p2": "In addition, the <strong>Chat</strong> tab lets you coordinate instructions with the Guest user via text messages encrypted under the same AES-256-GCM session.",
+        "s7.title": "7. Direct Connection (Optional Classic Mode)",
+        "s7.p1": "If you prefer the traditional flow (similar to classic AnyDesk, where the device being controlled opens its own temporary listener and the technician connects to it), use the <strong>Direct Connection</strong> tab:",
+        "s7.c1_t": "On the Guest: Listen",
+        "s7.c1_d": "Click <strong>Open Temporary Listener</strong> on the right card. A <strong>Session Code</strong> (<code>DR-...</code>) and <strong>PIN</strong> will be generated in dedicated boxes with buttons to copy each value to the clipboard or <strong>Copy Full Invitation</strong> in one click.",
+        "s7.c2_t": "On the Host: Connect",
+        "s7.c2_d": "Enter the Guest's Code and PIN on the left card and click <strong>Connect & Control</strong> to open DeskRemote Studio immediately.",
+        "s8.title": "8. Security, E2EE Encryption & Privacy",
+        "s8.p1": "All transmitted data — including every video frame, keystroke, mouse movement, file, terminal command, clipboard sync, and chat message — is end-to-end encrypted before leaving the device. No intermediate tunnel server can inspect, alter, or inject data.",
+        "s8.c1_d": "Each session generates disposable ephemeral X25519 keys. Compromising future keys cannot decrypt past traffic.",
+        "s8.c2_d": "RFC 9382 PAKE over P-256 with <code>scrypt</code> (32 MiB) and an 8-character PIN: eliminates offline dictionary attacks even against an active MitM tunnel, backed by TOFU approval and lockout after 3 failures.",
+        "s8.c3_d": "Authenticated encryption with independent directional keys, monotonic 96-bit nonces preventing <em>replay attacks</em>, and per-frame AAD.",
+        "s8.h3": "Visual Fingerprint Verification",
+        "s8.p2": "Once a session is established, both the <strong>DeskRemote Studio</strong> title bar on the Host and the <strong>Guest</strong> status panel display a 16-hex-character cryptographic fingerprint (for example, <code>DEB9-09FA-AB1B-F0CA</code>). If both users confirm by voice or chat that the fingerprint matches exactly, there is mathematical assurance of no intermediary.",
+        "s8.callout_t": "Operational Best Practices",
+        "s8.callout_d": "Never share the PIN over public channels. Always stop the Temporary Server once support finishes and, when acting as Guest, revoke the session as soon as the technical intervention is over.",
+        "s9.title": "9. Global Connectivity (WAN) & Network Setup",
+        "s9.p1": "DeskRemote includes a multi-strategy exposure engine so the Host's temporary server is reachable from anywhere in the world without manual port forwarding:",
+        "s9.th1": "UI Mode",
+        "s9.th2": "Internal Mechanism",
+        "s9.th3": "Reach",
+        "s9.th4": "Best For",
+        "s9.r1c1": "<strong>Automatic Global</strong>",
+        "s9.r1c2": "Cascade: Bore → SSH Pinggy → UPnP → LAN",
+        "s9.r1c3": "Internet + LAN",
+        "s9.r1c4": "Zero-config general use (recommended)",
+        "s9.r2c1": "<strong>Global Bore Tunnel</strong>",
+        "s9.r2c2": "Pure-Python native <code>bore</code> protocol client (port 7835)",
+        "s9.r2c3": "Global Internet",
+        "s9.r2c4": "Maximum TCP speed and ultra-short codes (<code>DR-XXXX-X</code>)",
+        "s9.r3c1": "<strong>SSH Pinggy / Serveo Tunnel</strong>",
+        "s9.r3c2": "Reverse tunnel via system native OpenSSH (port 443/22)",
+        "s9.r3c3": "Global Internet",
+        "s9.r3c4": "Corporate networks that block non-HTTPS ports",
+        "s9.r4c1": "<strong>Automatic Router UPnP</strong>",
+        "s9.r4c2": "Direct router SSDP + SOAP <code>AddPortMapping</code>",
+        "s9.r4c3": "Direct Internet",
+        "s9.r4c4": "Direct latency without relays if your ISP doesn't use CGNAT",
+        "s9.r5c1": "<strong>Local Network Only (LAN)</strong>",
+        "s9.r5c2": "Direct TCP socket over local IPv4",
+        "s9.r5c3": "Same network / VPN",
+        "s9.r5c4": "Maximum smoothness (30 FPS) in offices, homes, or Tailscale/VPN",
+        "s9.h3": "Self-Hosted Bore Server (Optional for Enterprises)",
+        "s9.p2": "In the <strong>Security & Network</strong> tab you can replace <code>bore.pub</code> with your own self-hosted <code>bore-server</code> along with an optional HMAC secret, keeping full control of your tunnel infrastructure.",
+        "s10.title": "10. Troubleshooting & Frequently Asked Questions",
+        "s10.q1": "The message “Incorrect PIN or interception attempt” appears",
+        "s10.a1": "Verify that the 8-character PIN (<code>XXXX-XXXX</code>) matches the Host exactly (spaces, dashes, and letter case are ignored). Remember that after <strong>3 failed attempts</strong> the server automatically rotates the PIN for security.",
+        "s10.q2": "The server starts in “Local Network Only (LAN)” instead of Global",
+        "s10.a2": "This means the Host's network blocked outbound traffic on port 7835 (Bore) and SSH (443), and the router does not support UPnP. Try manually selecting <strong>Global SSH Tunnel (Pinggy)</strong> (uses standard port 443) or check that Windows Firewall allows outbound connections for Python.",
+        "s10.q3": "The remote screen displays “Protected Screen / UAC”",
+        "s10.a3": "Windows temporarily isolates graphical capture (<code>BitBlt</code>) when a User Account Control (UAC) dialog appears or when the workstation is locked. DeskRemote shows a clean notice and retries capture automatically: as soon as the user accepts the dialog or unlocks the session, live video resumes without disconnecting. To interact with administrator windows, run DeskRemote as Administrator on the Guest.",
+        "s10.q4": "How can I improve smoothness on slow connections?",
+        "s10.a4": "Inside <strong>DeskRemote Studio</strong>, switch the top quality selector to <strong>Low (Saver)</strong> (65% scale, 12 FPS, 40% JPEG). Thanks to the Delta-Frame engine, when there is no full-screen video, bandwidth drops to just a few KB/s.",
+        "s10.q5": "Does Windows Firewall prompt when starting the Temporary Server?",
+        "s10.a5": "Yes, the first time the Host opens the local socket, Windows Defender Firewall may ask permission for <code>python.exe</code>. Allow access on private networks if you want to accept direct LAN connections; global Bore/SSH tunnels only need outbound access.",
+        "footer.left": "<strong>DeskRemote v1.1</strong> — End-to-End Encrypted Remote Desktop (E2EE v2)",
+        "footer.right": "Self-contained manual • Palette synchronized with <code>deskremote/config.py</code>"
+      };
+
+      const esSnapshot = {
+        docTitle: document.title,
+        text: new Map(),
+        html: new Map(),
+        placeholder: new Map(),
+        title: new Map(),
+        aria: new Map()
+      };
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        esSnapshot.text.set(el, el.textContent);
+      });
+      document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+        esSnapshot.html.set(el, el.innerHTML);
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        esSnapshot.placeholder.set(el, el.getAttribute("placeholder") || "");
+      });
+      document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+        esSnapshot.title.set(el, el.getAttribute("title") || "");
+      });
+      document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+        esSnapshot.aria.set(el, el.getAttribute("aria-label") || "");
+      });
+
+      let currentLang = "es";
+
+      function updateThemeLabel() {
+        const isDark = root.getAttribute("data-theme") === "dark";
+        if (currentLang === "en") {
+          themeLabel.textContent = isDark ? "Light" : "Dark";
+        } else {
+          themeLabel.textContent = isDark ? "Claro" : "Oscuro";
+        }
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang === "en" ? "en" : "es";
+        root.setAttribute("lang", currentLang);
+        document.title = currentLang === "en" ? EN["doc.title"] : esSnapshot.docTitle;
+        langLabel.querySelectorAll(".lang-opt").forEach((opt) => {
+          opt.classList.toggle("active", opt.getAttribute("data-lang-opt") === currentLang);
+        });
+
+        esSnapshot.text.forEach((esVal, el) => {
+          const key = el.getAttribute("data-i18n");
+          el.textContent = currentLang === "en" && EN[key] !== undefined ? EN[key] : esVal;
+        });
+        esSnapshot.html.forEach((esVal, el) => {
+          const key = el.getAttribute("data-i18n-html");
+          el.innerHTML = currentLang === "en" && EN[key] !== undefined ? EN[key] : esVal;
+        });
+        esSnapshot.placeholder.forEach((esVal, el) => {
+          const key = el.getAttribute("data-i18n-placeholder");
+          el.setAttribute("placeholder", currentLang === "en" && EN[key] !== undefined ? EN[key] : esVal);
+        });
+        esSnapshot.title.forEach((esVal, el) => {
+          const key = el.getAttribute("data-i18n-title");
+          el.setAttribute("title", currentLang === "en" && EN[key] !== undefined ? EN[key] : esVal);
+        });
+        esSnapshot.aria.forEach((esVal, el) => {
+          const key = el.getAttribute("data-i18n-aria");
+          el.setAttribute("aria-label", currentLang === "en" && EN[key] !== undefined ? EN[key] : esVal);
+        });
+
+        updateThemeLabel();
+        if (searchInput.value.trim()) {
+          searchInput.dispatchEvent(new Event("input"));
+        }
+        try { localStorage.setItem("deskremote-manual-lang", currentLang); } catch (_) {}
+      }
+
       /* 1. Theme Switcher (persisted) */
       function applyTheme(theme) {
         root.setAttribute("data-theme", theme);
         const isDark = theme === "dark";
-        themeLabel.textContent = isDark ? "Claro" : "Oscuro";
+        updateThemeLabel();
         themeIcon.innerHTML = isDark ? SUN_SVG : MOON_SVG;
         try { localStorage.setItem("deskremote-manual-theme", theme); } catch (_) {}
       }
@@ -1912,6 +2240,15 @@ pip install -r requirements.txt</pre>
         try { return localStorage.getItem("deskremote-manual-theme"); } catch (_) { return null; }
       })();
       applyTheme(savedTheme === "light" ? "light" : "dark");
+
+      const savedLang = (() => {
+        try { return localStorage.getItem("deskremote-manual-lang"); } catch (_) { return null; }
+      })();
+      applyLanguage(savedLang === "en" ? "en" : "es");
+
+      langToggle.addEventListener("click", () => {
+        applyLanguage(currentLang === "es" ? "en" : "es");
+      });
 
       themeToggle.addEventListener("click", () => {
         applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
@@ -1990,8 +2327,9 @@ pip install -r requirements.txt</pre>
       });
 
       /* 7. Copy Buttons */
+      const COPY_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11.5" height="11.5" rx="2"/><path d="M15 9V5H5v10h4"/></svg>`;
+      const CHECK_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4.5,12.5 9.5,17.5 19.5,6.5"/></svg>`;
       document.querySelectorAll(".copy-btn").forEach((btn) => {
-        const originalHTML = btn.innerHTML;
         btn.addEventListener("click", async () => {
           const text = btn.getAttribute("data-copy") || "";
           try {
@@ -2005,10 +2343,16 @@ pip install -r requirements.txt</pre>
             ta.remove();
           }
           btn.classList.add("copied");
-          btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4.5,12.5 9.5,17.5 19.5,6.5"/></svg> Copiado`;
+          const copiedLabel = currentLang === "en" ? EN["common.copied"] : "Copiado";
+          btn.innerHTML = `${CHECK_ICON_SVG} <span class="copy-label">${copiedLabel}</span>`;
           setTimeout(() => {
             btn.classList.remove("copied");
-            btn.innerHTML = originalHTML;
+            const copyLabel = currentLang === "en" ? EN["common.copy"] : "Copiar";
+            btn.innerHTML = `${COPY_ICON_SVG} <span class="copy-label" data-i18n="common.copy">${copyLabel}</span>`;
+            const span = btn.querySelector(".copy-label");
+            if (span) {
+              esSnapshot.text.set(span, "Copiar");
+            }
           }, 1800);
         });
       });

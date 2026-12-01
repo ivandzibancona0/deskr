@@ -23,10 +23,11 @@ from deskremote.config import (
     FILE_CHUNK_SIZE,
     FONT_FAMILY,
     MONO_FONT,
-    QUALITY_PRESETS,
+    QUALITY_PRESETS_BY_KEY,
     get_app_icon_path,
 )
 from deskremote.crypto.e2ee import SecureChannel
+from deskremote.i18n import t
 from deskremote.network.protocol import (
     FileChunkPacket,
     PacketType,
@@ -37,6 +38,27 @@ from deskremote.network.protocol import (
 )
 from deskremote.remote.screen import FrameCompositor
 from deskremote.ui.icons import IconLibrary
+
+QUALITY_KEYS: tuple[str, ...] = ("low", "balanced", "high", "ultra")
+
+SHORTCUT_DEFS: tuple[tuple[str, str], ...] = (
+    ("win", "studio.shortcut_win"),
+    ("alt_tab", "studio.shortcut_alt_tab"),
+    ("ctrl_shift_esc", "studio.shortcut_ctrl_shift_esc"),
+    ("win_r", "studio.shortcut_win_r"),
+    ("win_d", "studio.shortcut_win_d"),
+    ("win_e", "studio.shortcut_win_e"),
+    ("alt_f4", "studio.shortcut_alt_f4"),
+    ("win_l", "studio.shortcut_win_l"),
+)
+
+
+def _quality_options_map() -> dict[str, str]:
+    return {t(f"quality.{key}"): key for key in QUALITY_KEYS}
+
+
+def _shortcut_options_map() -> dict[str, str]:
+    return {t(i18n_key): combo for combo, i18n_key in SHORTCUT_DEFS}
 
 
 def _human_size(num_bytes: int) -> str:
@@ -99,6 +121,8 @@ class RemoteControlWindow(ctk.CTkToplevel):
         self._cmd_history: list[str] = []
         self._cmd_hist_idx = -1
         self._active_tab = "screen"
+        self._quality_key = "balanced"
+        self._i18n_bindings: list[Callable[[], None]] = []
 
         self._build_ui()
         self.protocol("WM_DELETE_WINDOW", self.close_session)
@@ -112,6 +136,29 @@ class RemoteControlWindow(ctk.CTkToplevel):
         # Poll UI queue smoothly at ~60Hz
         self.after(16, self._process_ui_queue)
         self.after(1000, self._update_stats_loop)
+
+    def _bind_text(self, widget: Any, key: str, **kwargs: Any) -> Any:
+        self._i18n_bindings.append(lambda w=widget, k=key, kw=kwargs: w.configure(text=t(k, **kw)))
+        return widget
+
+    def _bind_placeholder(self, entry: ctk.CTkEntry, key: str) -> ctk.CTkEntry:
+        self._i18n_bindings.append(
+            lambda e=entry, k=key: e.configure(placeholder_text=t(k))
+        )
+        return entry
+
+    def refresh_language(self) -> None:
+        """Update Studio UI texts in-place without interrupting the active session."""
+        for refresh_fn in self._i18n_bindings:
+            try:
+                refresh_fn()
+            except Exception:
+                pass
+        self._quality_menu.configure(values=list(_quality_options_map().keys()))
+        self._quality_var.set(t(f"quality.{self._quality_key}"))
+        self._shortcut_menu.configure(values=list(_shortcut_options_map().keys()))
+        self._shortcut_var.set(t("studio.shortcuts_label"))
+        self._proc_list.configure(label_text=t("studio.sys_procs_title"))
 
     def _set_icon_safe(self, ico_path: str) -> None:
         try:
@@ -173,26 +220,29 @@ class RemoteControlWindow(ctk.CTkToplevel):
 
         self._tab_buttons: dict[str, ctk.CTkButton] = {}
         tab_defs = [
-            ("screen", "Escritorio", "monitor"),
-            ("files", "Archivos", "folder"),
-            ("shell", "Terminal", "terminal"),
-            ("system", "Sistema", "activity"),
-            ("chat", "Chat", "message"),
+            ("screen", "studio.tab_screen", "monitor"),
+            ("files", "studio.tab_files", "folder"),
+            ("shell", "studio.tab_shell", "terminal"),
+            ("system", "studio.tab_system", "activity"),
+            ("chat", "studio.tab_chat", "message"),
         ]
-        for key, label, icon_name in tab_defs:
-            btn = ctk.CTkButton(
-                tabs_frame,
-                text=label,
-                image=self.icons.get(icon_name, 15),
-                compound="left",
-                width=96,
-                height=30,
-                corner_radius=8,
-                font=(FONT_FAMILY, 12, "bold"),
-                fg_color="transparent",
-                text_color=COLORS["text_secondary"],
-                hover_color=COLORS["surface_hover"],
-                command=lambda k=key: self._switch_tab(k),
+        for key, label_key, icon_name in tab_defs:
+            btn = self._bind_text(
+                ctk.CTkButton(
+                    tabs_frame,
+                    text=t(label_key),
+                    image=self.icons.get(icon_name, 15),
+                    compound="left",
+                    width=96,
+                    height=30,
+                    corner_radius=8,
+                    font=(FONT_FAMILY, 12, "bold"),
+                    fg_color="transparent",
+                    text_color=COLORS["text_secondary"],
+                    hover_color=COLORS["surface_hover"],
+                    command=lambda k=key: self._switch_tab(k),
+                ),
+                label_key,
             )
             btn.pack(side="left", padx=3, pady=3)
             self._tab_buttons[key] = btn
@@ -218,11 +268,11 @@ class RemoteControlWindow(ctk.CTkToplevel):
         )
         self._monitor_menu.pack(side="left", padx=4)
 
-        self._quality_var = ctk.StringVar(value="Balanceada")
+        self._quality_var = ctk.StringVar(value=t(f"quality.{self._quality_key}"))
         self._quality_menu = ctk.CTkOptionMenu(
             right,
             variable=self._quality_var,
-            values=list(QUALITY_PRESETS.keys()),
+            values=list(_quality_options_map().keys()),
             width=118,
             height=30,
             corner_radius=8,
@@ -236,20 +286,11 @@ class RemoteControlWindow(ctk.CTkToplevel):
         self._quality_menu.pack(side="left", padx=4)
 
         # Shortcuts dropdown button
-        self._shortcut_var = ctk.StringVar(value="Atajos")
-        shortcut_menu = ctk.CTkOptionMenu(
+        self._shortcut_var = ctk.StringVar(value=t("studio.shortcuts_label"))
+        self._shortcut_menu = ctk.CTkOptionMenu(
             right,
             variable=self._shortcut_var,
-            values=[
-                "Win (Inicio)",
-                "Alt + Tab",
-                "Ctrl + Shift + Esc",
-                "Win + R (Ejecutar)",
-                "Win + D (Escritorio)",
-                "Win + E (Explorador)",
-                "Alt + F4",
-                "Bloquear PC (Win+L)",
-            ],
+            values=list(_shortcut_options_map().keys()),
             width=110,
             height=30,
             corner_radius=8,
@@ -259,7 +300,7 @@ class RemoteControlWindow(ctk.CTkToplevel):
             text_color=COLORS["text"],
             command=self._on_shortcut_selected,
         )
-        shortcut_menu.pack(side="left", padx=4)
+        self._shortcut_menu.pack(side="left", padx=4)
 
         # Clipboard send/get & Screenshot
         ctk.CTkButton(
@@ -286,18 +327,21 @@ class RemoteControlWindow(ctk.CTkToplevel):
             command=self._request_screenshot,
         ).pack(side="left", padx=3)
 
-        ctk.CTkButton(
-            right,
-            text="Salir",
-            image=self.icons.mono("stop", 14, "#FFFFFF"),
-            compound="left",
-            width=74,
-            height=30,
-            corner_radius=8,
-            font=(FONT_FAMILY, 12, "bold"),
-            fg_color=COLORS["danger"],
-            hover_color=COLORS["danger_hover"],
-            command=self.close_session,
+        self._bind_text(
+            ctk.CTkButton(
+                right,
+                text=t("studio.btn_exit"),
+                image=self.icons.mono("stop", 14, "#FFFFFF"),
+                compound="left",
+                width=74,
+                height=30,
+                corner_radius=8,
+                font=(FONT_FAMILY, 12, "bold"),
+                fg_color=COLORS["danger"],
+                hover_color=COLORS["danger_hover"],
+                command=self.close_session,
+            ),
+            "studio.btn_exit",
         ).pack(side="left", padx=(6, 0))
 
         # Divider
@@ -324,7 +368,7 @@ class RemoteControlWindow(ctk.CTkToplevel):
 
         self._status_left = ctk.CTkLabel(
             status_bar,
-            text="Conectado • Esperando primer fotograma...",
+            text=t("studio.status_waiting_frame"),
             font=(FONT_FAMILY, 11),
             text_color=COLORS["text_secondary"],
         )
@@ -332,7 +376,7 @@ class RemoteControlWindow(ctk.CTkToplevel):
 
         self._status_right = ctk.CTkLabel(
             status_bar,
-            text="0 FPS • 0 KB/s • E2EE Activo",
+            text=t("studio.status_initial_stats"),
             font=(MONO_FONT, 10),
             text_color=COLORS["text_muted"],
         )
@@ -388,14 +432,17 @@ class RemoteControlWindow(ctk.CTkToplevel):
             command=self._files_go_up,
         ).pack(side="left", padx=(10, 4), pady=8)
 
-        self._path_entry = ctk.CTkEntry(
-            bar,
-            placeholder_text="Ruta en el equipo huésped...",
-            height=34,
-            corner_radius=8,
-            font=(MONO_FONT, 12),
-            fg_color=COLORS["surface_alt"],
-            border_color=COLORS["border"],
+        self._path_entry = self._bind_placeholder(
+            ctk.CTkEntry(
+                bar,
+                placeholder_text=t("studio.files_path_placeholder"),
+                height=34,
+                corner_radius=8,
+                font=(MONO_FONT, 12),
+                fg_color=COLORS["surface_alt"],
+                border_color=COLORS["border"],
+            ),
+            "studio.files_path_placeholder",
         )
         self._path_entry.pack(side="left", fill="x", expand=True, padx=4, pady=8)
         self._path_entry.bind("<Return>", lambda e: self._request_list_dir(self._path_entry.get()))
@@ -412,48 +459,57 @@ class RemoteControlWindow(ctk.CTkToplevel):
             command=lambda: self._request_list_dir(self._current_dir or None),
         ).pack(side="left", padx=4, pady=8)
 
-        ctk.CTkButton(
-            bar,
-            text="Subir",
-            image=self.icons.mono("upload", 15, "#FFFFFF"),
-            compound="left",
-            width=92,
-            height=34,
-            corner_radius=8,
-            font=(FONT_FAMILY, 12, "bold"),
-            fg_color=COLORS["accent"],
-            hover_color=COLORS["accent_hover"],
-            command=self._upload_file_to_guest,
+        self._bind_text(
+            ctk.CTkButton(
+                bar,
+                text=t("studio.files_btn_upload"),
+                image=self.icons.mono("upload", 15, "#FFFFFF"),
+                compound="left",
+                width=92,
+                height=34,
+                corner_radius=8,
+                font=(FONT_FAMILY, 12, "bold"),
+                fg_color=COLORS["accent"],
+                hover_color=COLORS["accent_hover"],
+                command=self._upload_file_to_guest,
+            ),
+            "studio.files_btn_upload",
         ).pack(side="left", padx=4, pady=8)
 
-        ctk.CTkButton(
-            bar,
-            text="Descargar",
-            image=self.icons.get("download", 15),
-            compound="left",
-            width=106,
-            height=34,
-            corner_radius=8,
-            font=(FONT_FAMILY, 12),
-            fg_color=COLORS["surface_alt"],
-            hover_color=COLORS["surface_hover"],
-            text_color=COLORS["text"],
-            command=self._download_selected_file,
+        self._bind_text(
+            ctk.CTkButton(
+                bar,
+                text=t("studio.files_btn_download"),
+                image=self.icons.get("download", 15),
+                compound="left",
+                width=106,
+                height=34,
+                corner_radius=8,
+                font=(FONT_FAMILY, 12),
+                fg_color=COLORS["surface_alt"],
+                hover_color=COLORS["surface_hover"],
+                text_color=COLORS["text"],
+                command=self._download_selected_file,
+            ),
+            "studio.files_btn_download",
         ).pack(side="left", padx=4, pady=8)
 
-        ctk.CTkButton(
-            bar,
-            text="Carpeta",
-            image=self.icons.get("plus", 15),
-            compound="left",
-            width=90,
-            height=34,
-            corner_radius=8,
-            font=(FONT_FAMILY, 12),
-            fg_color=COLORS["surface_alt"],
-            hover_color=COLORS["surface_hover"],
-            text_color=COLORS["text"],
-            command=self._create_remote_folder,
+        self._bind_text(
+            ctk.CTkButton(
+                bar,
+                text=t("studio.files_btn_folder"),
+                image=self.icons.get("plus", 15),
+                compound="left",
+                width=90,
+                height=34,
+                corner_radius=8,
+                font=(FONT_FAMILY, 12),
+                fg_color=COLORS["surface_alt"],
+                hover_color=COLORS["surface_hover"],
+                text_color=COLORS["text"],
+                command=self._create_remote_folder,
+            ),
+            "studio.files_btn_folder",
         ).pack(side="left", padx=4, pady=8)
 
         ctk.CTkButton(
@@ -499,14 +555,17 @@ class RemoteControlWindow(ctk.CTkToplevel):
         header = ctk.CTkFrame(frame, fg_color=COLORS["surface"], corner_radius=12)
         header.pack(fill="x", padx=16, pady=(14, 8))
 
-        ctk.CTkLabel(
-            header,
-            text="Terminal Remota Cifrada (PowerShell / Bash en el Huésped)",
-            image=self.icons.get("terminal", 17),
-            compound="left",
-            padx=8,
-            font=(FONT_FAMILY, 13, "bold"),
-            text_color=COLORS["text"],
+        self._bind_text(
+            ctk.CTkLabel(
+                header,
+                text=t("studio.shell_title"),
+                image=self.icons.get("terminal", 17),
+                compound="left",
+                padx=8,
+                font=(FONT_FAMILY, 13, "bold"),
+                text_color=COLORS["text"],
+            ),
+            "studio.shell_title",
         ).pack(side="left", padx=14, pady=10)
 
         self._shell_cwd_lbl = ctk.CTkLabel(
@@ -527,10 +586,7 @@ class RemoteControlWindow(ctk.CTkToplevel):
             border_color=COLORS["border"],
         )
         self._shell_output.pack(fill="both", expand=True, padx=16, pady=(0, 8))
-        self._shell_output.insert(
-            "end",
-            "DeskRemote Terminal E2EE — Escribe cualquier comando para ejecutarlo en el sistema huésped.\n\n",
-        )
+        self._shell_output.insert("end", t("studio.shell_banner"))
         self._shell_output.configure(state="disabled")
 
         input_bar = ctk.CTkFrame(frame, fg_color=COLORS["surface"], corner_radius=12)
@@ -543,30 +599,36 @@ class RemoteControlWindow(ctk.CTkToplevel):
             text_color=COLORS["accent"],
         ).pack(side="left", padx=(14, 6), pady=10)
 
-        self._shell_entry = ctk.CTkEntry(
-            input_bar,
-            placeholder_text="Ej: whoami, ipconfig, dir, Get-Process...",
-            height=36,
-            corner_radius=8,
-            font=(MONO_FONT, 12),
-            fg_color=COLORS["surface_alt"],
-            border_color=COLORS["border"],
+        self._shell_entry = self._bind_placeholder(
+            ctk.CTkEntry(
+                input_bar,
+                placeholder_text=t("studio.shell_placeholder"),
+                height=36,
+                corner_radius=8,
+                font=(MONO_FONT, 12),
+                fg_color=COLORS["surface_alt"],
+                border_color=COLORS["border"],
+            ),
+            "studio.shell_placeholder",
         )
         self._shell_entry.pack(side="left", fill="x", expand=True, padx=4, pady=8)
         self._shell_entry.bind("<Return>", self._send_shell_command)
         self._shell_entry.bind("<Up>", self._shell_hist_prev)
         self._shell_entry.bind("<Down>", self._shell_hist_next)
 
-        ctk.CTkButton(
-            input_bar,
-            text="Ejecutar",
-            width=96,
-            height=36,
-            corner_radius=8,
-            font=(FONT_FAMILY, 12, "bold"),
-            fg_color=COLORS["accent"],
-            hover_color=COLORS["accent_hover"],
-            command=self._send_shell_command,
+        self._bind_text(
+            ctk.CTkButton(
+                input_bar,
+                text=t("studio.shell_btn_run"),
+                width=96,
+                height=36,
+                corner_radius=8,
+                font=(FONT_FAMILY, 12, "bold"),
+                fg_color=COLORS["accent"],
+                hover_color=COLORS["accent_hover"],
+                command=self._send_shell_command,
+            ),
+            "studio.shell_btn_run",
         ).pack(side="right", padx=10, pady=8)
         return frame
 
@@ -577,69 +639,81 @@ class RemoteControlWindow(ctk.CTkToplevel):
         top.pack(fill="x", padx=16, pady=(14, 10))
 
         # Metric cards
-        self._cpu_lbl, self._cpu_bar = self._make_metric_card(top, "CPU")
-        self._ram_lbl, self._ram_bar = self._make_metric_card(top, "Memoria RAM")
-        self._disk_lbl, self._disk_bar = self._make_metric_card(top, "Disco Principal")
+        self._cpu_lbl, self._cpu_bar = self._make_metric_card(top, "studio.sys_cpu")
+        self._ram_lbl, self._ram_bar = self._make_metric_card(top, "studio.sys_ram")
+        self._disk_lbl, self._disk_bar = self._make_metric_card(top, "studio.sys_disk")
 
         # Power & System Control Strip
         ctrl = ctk.CTkFrame(frame, fg_color=COLORS["surface"], corner_radius=12)
         ctrl.pack(fill="x", padx=16, pady=(0, 10))
 
-        ctk.CTkButton(
-            ctrl,
-            text="Actualizar Telemetría",
-            image=self.icons.get("refresh", 15),
-            compound="left",
-            height=34,
-            corner_radius=8,
-            fg_color=COLORS["surface_alt"],
-            hover_color=COLORS["surface_hover"],
-            text_color=COLORS["text"],
-            command=self._request_telemetry,
+        self._bind_text(
+            ctk.CTkButton(
+                ctrl,
+                text=t("studio.sys_btn_refresh"),
+                image=self.icons.get("refresh", 15),
+                compound="left",
+                height=34,
+                corner_radius=8,
+                fg_color=COLORS["surface_alt"],
+                hover_color=COLORS["surface_hover"],
+                text_color=COLORS["text"],
+                command=self._request_telemetry,
+            ),
+            "studio.sys_btn_refresh",
         ).pack(side="left", padx=10, pady=10)
 
-        ctk.CTkButton(
-            ctrl,
-            text="Bloquear Pantalla",
-            image=self.icons.get("lock", 15),
-            compound="left",
-            height=34,
-            corner_radius=8,
-            fg_color=COLORS["surface_alt"],
-            hover_color=COLORS["surface_hover"],
-            text_color=COLORS["text"],
-            command=lambda: self._confirm_sys_action("lock", "bloquear la pantalla del huésped"),
+        self._bind_text(
+            ctk.CTkButton(
+                ctrl,
+                text=t("studio.sys_btn_lock"),
+                image=self.icons.get("lock", 15),
+                compound="left",
+                height=34,
+                corner_radius=8,
+                fg_color=COLORS["surface_alt"],
+                hover_color=COLORS["surface_hover"],
+                text_color=COLORS["text"],
+                command=lambda: self._confirm_sys_action("lock", "studio.sys_desc_lock"),
+            ),
+            "studio.sys_btn_lock",
         ).pack(side="left", padx=4, pady=10)
 
-        ctk.CTkButton(
-            ctrl,
-            text="Reiniciar Huésped",
-            image=self.icons.mono("power", 15, "#F59E0B"),
-            compound="left",
-            height=34,
-            corner_radius=8,
-            fg_color=COLORS["warning_soft"],
-            hover_color=COLORS["surface_hover"],
-            text_color=COLORS["warning"],
-            command=lambda: self._confirm_sys_action("restart", "REINICIAR el equipo huésped"),
+        self._bind_text(
+            ctk.CTkButton(
+                ctrl,
+                text=t("studio.sys_btn_restart"),
+                image=self.icons.mono("power", 15, "#F59E0B"),
+                compound="left",
+                height=34,
+                corner_radius=8,
+                fg_color=COLORS["warning_soft"],
+                hover_color=COLORS["surface_hover"],
+                text_color=COLORS["warning"],
+                command=lambda: self._confirm_sys_action("restart", "studio.sys_desc_restart"),
+            ),
+            "studio.sys_btn_restart",
         ).pack(side="right", padx=6, pady=10)
 
-        ctk.CTkButton(
-            ctrl,
-            text="Apagar Huésped",
-            image=self.icons.mono("power", 15, "#FFFFFF"),
-            compound="left",
-            height=34,
-            corner_radius=8,
-            fg_color=COLORS["danger"],
-            hover_color=COLORS["danger_hover"],
-            command=lambda: self._confirm_sys_action("shutdown", "APAGAR el equipo huésped"),
+        self._bind_text(
+            ctk.CTkButton(
+                ctrl,
+                text=t("studio.sys_btn_shutdown"),
+                image=self.icons.mono("power", 15, "#FFFFFF"),
+                compound="left",
+                height=34,
+                corner_radius=8,
+                fg_color=COLORS["danger"],
+                hover_color=COLORS["danger_hover"],
+                command=lambda: self._confirm_sys_action("shutdown", "studio.sys_desc_shutdown"),
+            ),
+            "studio.sys_btn_shutdown",
         ).pack(side="right", padx=(6, 10), pady=10)
 
         # Processes list
         self._proc_list = ctk.CTkScrollableFrame(
             frame,
-            label_text="Procesos Activos del Huésped (ordenados por memoria)",
+            label_text=t("studio.sys_procs_title"),
             label_font=(FONT_FAMILY, 12, "bold"),
             fg_color=COLORS["surface"],
             corner_radius=12,
@@ -650,7 +724,7 @@ class RemoteControlWindow(ctk.CTkToplevel):
         return frame
 
     def _make_metric_card(
-        self, parent: ctk.CTkFrame, title: str
+        self, parent: ctk.CTkFrame, title_key: str
     ) -> tuple[ctk.CTkLabel, ctk.CTkProgressBar]:
         card = ctk.CTkFrame(
             parent,
@@ -660,8 +734,14 @@ class RemoteControlWindow(ctk.CTkToplevel):
             border_color=COLORS["border"],
         )
         card.pack(side="left", fill="x", expand=True, padx=6)
-        ctk.CTkLabel(
-            card, text=title, font=(FONT_FAMILY, 12), text_color=COLORS["text_secondary"]
+        self._bind_text(
+            ctk.CTkLabel(
+                card,
+                text=t(title_key),
+                font=(FONT_FAMILY, 12),
+                text_color=COLORS["text_secondary"],
+            ),
+            title_key,
         ).pack(anchor="w", padx=14, pady=(12, 2))
         val = ctk.CTkLabel(
             card, text="—", font=(FONT_FAMILY, 18, "bold"), text_color=COLORS["text"]
@@ -691,33 +771,39 @@ class RemoteControlWindow(ctk.CTkToplevel):
             border_color=COLORS["border"],
         )
         self._chat_box.pack(fill="both", expand=True, padx=16, pady=(14, 8))
-        self._chat_box.insert("end", "Chat cifrado de extremo a extremo (AES-256-GCM).\n\n")
+        self._chat_box.insert("end", t("studio.chat_banner"))
         self._chat_box.configure(state="disabled")
 
         bar = ctk.CTkFrame(frame, fg_color=COLORS["surface"], corner_radius=12)
         bar.pack(fill="x", padx=16, pady=(0, 14))
 
-        self._chat_entry = ctk.CTkEntry(
-            bar,
-            placeholder_text="Escribe un mensaje cifrado al huésped...",
-            height=38,
-            corner_radius=8,
-            fg_color=COLORS["surface_alt"],
-            border_color=COLORS["border"],
+        self._chat_entry = self._bind_placeholder(
+            ctk.CTkEntry(
+                bar,
+                placeholder_text=t("studio.chat_placeholder"),
+                height=38,
+                corner_radius=8,
+                fg_color=COLORS["surface_alt"],
+                border_color=COLORS["border"],
+            ),
+            "studio.chat_placeholder",
         )
         self._chat_entry.pack(side="left", fill="x", expand=True, padx=10, pady=8)
         self._chat_entry.bind("<Return>", self._send_chat)
 
-        ctk.CTkButton(
-            bar,
-            text="Enviar",
-            width=90,
-            height=38,
-            corner_radius=8,
-            font=(FONT_FAMILY, 12, "bold"),
-            fg_color=COLORS["accent"],
-            hover_color=COLORS["accent_hover"],
-            command=self._send_chat,
+        self._bind_text(
+            ctk.CTkButton(
+                bar,
+                text=t("studio.chat_btn_send"),
+                width=90,
+                height=38,
+                corner_radius=8,
+                font=(FONT_FAMILY, 12, "bold"),
+                fg_color=COLORS["accent"],
+                hover_color=COLORS["accent_hover"],
+                command=self._send_chat,
+            ),
+            "studio.chat_btn_send",
         ).pack(side="right", padx=(0, 10), pady=8)
         return frame
 
@@ -756,10 +842,14 @@ class RemoteControlWindow(ctk.CTkToplevel):
             PacketType.SCREEN_CONFIG, {"monitor_idx": idx, "force_keyframe": True}
         )
 
-    def _on_quality_change(self, preset_name: str) -> None:
-        preset = QUALITY_PRESETS.get(preset_name)
+    def _on_quality_change(self, preset_label: str) -> None:
+        key = _quality_options_map().get(preset_label)
+        if not key:
+            return
+        preset = QUALITY_PRESETS_BY_KEY.get(key)
         if not preset:
             return
+        self._quality_key = key
         self._safe_send_json(
             PacketType.SCREEN_CONFIG,
             {
@@ -771,29 +861,19 @@ class RemoteControlWindow(ctk.CTkToplevel):
         )
 
     def _on_shortcut_selected(self, choice: str) -> None:
-        mapping = {
-            "Win (Inicio)": "win",
-            "Alt + Tab": "alt_tab",
-            "Ctrl + Shift + Esc": "ctrl_shift_esc",
-            "Win + R (Ejecutar)": "win_r",
-            "Win + D (Escritorio)": "win_d",
-            "Win + E (Explorador)": "win_e",
-            "Alt + F4": "alt_f4",
-            "Bloquear PC (Win+L)": "win_l",
-        }
-        combo = mapping.get(choice)
+        combo = _shortcut_options_map().get(choice)
         if combo:
             self._safe_send_json(PacketType.INPUT_EVENT, {"kind": "hotkey", "combo": combo})
-        self._shortcut_var.set("Atajos")
+        self._shortcut_var.set(t("studio.shortcuts_label"))
         self._canvas.focus_set()
 
     def _open_clipboard_menu(self) -> None:
         menu = tk.Menu(self, tearoff=0)
         menu.add_command(
-            label="Enviar mi portapapeles al Huésped", command=self._push_clipboard
+            label=t("studio.clip_push_menu"), command=self._push_clipboard
         )
         menu.add_command(
-            label="Obtener portapapeles del Huésped", command=self._pull_clipboard
+            label=t("studio.clip_pull_menu"), command=self._pull_clipboard
         )
         try:
             menu.tk_popup(self.winfo_pointerx(), self.winfo_pointery())
@@ -808,13 +888,13 @@ class RemoteControlWindow(ctk.CTkToplevel):
         self._safe_send_json(
             PacketType.CLIPBOARD_SYNC, {"action": "set", "text": text}
         )
-        self._status_left.configure(text=f"Portapapeles enviado ({len(text)} caracteres).")
+        self._status_left.configure(text=t("studio.clip_pushed", n=len(text)))
 
     def _pull_clipboard(self) -> None:
         self._safe_send_json(PacketType.CLIPBOARD_SYNC, {"action": "get"})
 
     def _request_screenshot(self) -> None:
-        self._status_left.configure(text="Solicitando captura PNG sin pérdida...")
+        self._status_left.configure(text=t("studio.screenshot_req"))
         self._safe_send_json(PacketType.SYS_ACTION, {"action": "screenshot"})
 
     # ------------------------------------------------------------------
@@ -941,7 +1021,11 @@ class RemoteControlWindow(ctk.CTkToplevel):
 
     def _render_file_listing(self, data: dict[str, Any]) -> None:
         if not data.get("ok"):
-            messagebox.showwarning("Archivos", data.get("error", "Error al listar."), parent=self)
+            messagebox.showwarning(
+                t("studio.files_list_err_title"),
+                data.get("error", t("studio.files_list_err_default")),
+                parent=self,
+            )
             return
 
         self._current_dir = data["path"]
@@ -988,7 +1072,7 @@ class RemoteControlWindow(ctk.CTkToplevel):
         if not entries:
             ctk.CTkLabel(
                 self._file_list,
-                text="Carpeta vacía.",
+                text=t("studio.files_empty"),
                 font=(FONT_FAMILY, 12),
                 text_color=COLORS["text_muted"],
             ).pack(pady=30)
@@ -1019,7 +1103,11 @@ class RemoteControlWindow(ctk.CTkToplevel):
             )
             name_lbl.pack(side="left", fill="x", expand=True, padx=10)
 
-            size_txt = "Carpeta" if entry["is_dir"] else _human_size(entry["size"])
+            size_txt = (
+                t("studio.files_folder_type")
+                if entry["is_dir"]
+                else _human_size(entry["size"])
+            )
             ctk.CTkLabel(
                 row,
                 text=size_txt,
@@ -1061,7 +1149,7 @@ class RemoteControlWindow(ctk.CTkToplevel):
         if not self._current_dir:
             return
         local_file = filedialog.askopenfilename(
-            parent=self, title="Seleccionar archivo para subir al Huésped"
+            parent=self, title=t("studio.files_upload_dialog")
         )
         if not local_file:
             return
@@ -1095,7 +1183,7 @@ class RemoteControlWindow(ctk.CTkToplevel):
                 },
             )
 
-        self._transfer_label.configure(text=f"Preparando subida cifrada: {src.name}...")
+        self._transfer_label.configure(text=t("studio.files_upload_prep", name=src.name))
         threading.Thread(target=_prep, daemon=True).start()
 
     def _stream_upload_chunks(self, tid: str) -> None:
@@ -1122,7 +1210,7 @@ class RemoteControlWindow(ctk.CTkToplevel):
                         )
                         pct = int(((idx + 1) / total) * 100)
                         self._ui_queue.put(
-                            ("transfer_msg", f"Subiendo {src.name}: {pct}% (AES-256-GCM)")
+                            ("transfer_msg", t("studio.files_uploading", name=src.name, pct=pct))
                         )
 
         threading.Thread(target=_worker, daemon=True).start()
@@ -1130,12 +1218,14 @@ class RemoteControlWindow(ctk.CTkToplevel):
     def _download_selected_file(self) -> None:
         if not self._selected_entry or self._selected_entry["is_dir"]:
             messagebox.showinfo(
-                "Descargar", "Selecciona primero un archivo (no una carpeta).", parent=self
+                t("studio.files_download_select_title"),
+                t("studio.files_download_select_msg"),
+                parent=self,
             )
             return
         save_to = filedialog.asksaveasfilename(
             parent=self,
-            title="Guardar archivo descargado",
+            title=t("studio.files_download_save_dialog"),
             initialfile=self._selected_entry["name"],
         )
         if not save_to:
@@ -1149,7 +1239,7 @@ class RemoteControlWindow(ctk.CTkToplevel):
             "total": 1,
         }
         self._transfer_label.configure(
-            text=f"Solicitando descarga cifrada: {self._selected_entry['name']}..."
+            text=t("studio.files_download_req", name=self._selected_entry["name"])
         )
         self._safe_send_json(
             PacketType.FILE_REQ,
@@ -1164,7 +1254,9 @@ class RemoteControlWindow(ctk.CTkToplevel):
     def _create_remote_folder(self) -> None:
         if not self._current_dir:
             return
-        name = simpledialog.askstring("Nueva Carpeta", "Nombre de la carpeta:", parent=self)
+        name = simpledialog.askstring(
+            t("studio.files_mkdir_title"), t("studio.files_mkdir_prompt"), parent=self
+        )
         if name and name.strip():
             self._safe_send_json(
                 PacketType.FILE_REQ,
@@ -1181,7 +1273,9 @@ class RemoteControlWindow(ctk.CTkToplevel):
             return
         name = self._selected_entry["name"]
         if messagebox.askyesno(
-            "Eliminar", f"¿Eliminar permanentemente '{name}' en el equipo huésped?", parent=self
+            t("studio.files_delete_title"),
+            t("studio.files_delete_msg", name=name),
+            parent=self,
         ):
             self._safe_send_json(
                 PacketType.FILE_REQ,
@@ -1231,8 +1325,12 @@ class RemoteControlWindow(ctk.CTkToplevel):
     def _request_telemetry(self) -> None:
         self._safe_send_json(PacketType.PROC_REQ, {"action": "list"})
 
-    def _confirm_sys_action(self, action: str, desc: str) -> None:
-        if messagebox.askyesno("Confirmar Acción", f"¿Deseas {desc}?", parent=self):
+    def _confirm_sys_action(self, action: str, desc_key: str) -> None:
+        if messagebox.askyesno(
+            t("studio.sys_confirm_title"),
+            t("studio.sys_confirm_msg", desc=t(desc_key)),
+            parent=self,
+        ):
             self._safe_send_json(PacketType.SYS_ACTION, {"action": action})
 
     def _send_chat(self, _event=None) -> None:
@@ -1240,10 +1338,10 @@ class RemoteControlWindow(ctk.CTkToplevel):
         if not txt:
             return
         self._chat_entry.delete(0, "end")
-        self._append_chat(f"Tú ({time.strftime('%H:%M')}): {txt}\n")
+        self._append_chat(f"{t('studio.chat_you')} ({time.strftime('%H:%M')}): {txt}\n")
         self._safe_send_json(
             PacketType.CHAT_MSG,
-            {"sender": "Anfitrión", "text": txt, "ts": time.strftime("%H:%M")},
+            {"sender": t("studio.chat_sender_host"), "text": txt, "ts": time.strftime("%H:%M")},
         )
 
     def _append_chat(self, text: str) -> None:
@@ -1265,7 +1363,7 @@ class RemoteControlWindow(ctk.CTkToplevel):
             pass
 
     def _recv_loop(self) -> None:
-        reason = "Sesión finalizada."
+        reason = t("studio.session_ended_default")
         try:
             while not self._stop.is_set():
                 ptype, payload = recv_packet(self.channel)
@@ -1276,13 +1374,13 @@ class RemoteControlWindow(ctk.CTkToplevel):
                 elif ptype == PacketType.FILE_CHUNK:
                     self._handle_download_chunk(payload)
                 elif ptype == PacketType.DISCONNECT:
-                    reason = payload.get("reason", "El huésped cerró la sesión.")
+                    reason = payload.get("reason", t("studio.guest_closed"))
                     break
                 else:
                     self._ui_queue.put(("pkt", (ptype, payload)))
         except Exception as exc:
             if not self._stop.is_set():
-                reason = f"Conexión interrumpida: {exc}"
+                reason = t("studio.conn_interrupted", err=exc)
         finally:
             self._ui_queue.put(("disconnected", reason))
 
@@ -1300,10 +1398,12 @@ class RemoteControlWindow(ctk.CTkToplevel):
             st["total"] = max(1, chunk.total_chunks)
             pct = int((st["received"] / st["total"]) * 100)
             self._ui_queue.put(
-                ("transfer_msg", f"Descargando {st['save_path'].name}: {pct}% (AES-256-GCM)")
+                ("transfer_msg", t("studio.files_downloading", name=st["save_path"].name, pct=pct))
             )
         except Exception as exc:
-            self._ui_queue.put(("transfer_msg", f"Error escribiendo descarga: {exc}"))
+            self._ui_queue.put(
+                ("transfer_msg", t("studio.files_download_write_err", err=exc))
+            )
 
     def _process_ui_queue(self) -> None:
         if self._stop.is_set():
@@ -1351,7 +1451,12 @@ class RemoteControlWindow(ctk.CTkToplevel):
             if cwd:
                 self._shell_cwd_lbl.configure(text=f"cwd: {cwd}")
             self._status_left.configure(
-                text=f"Controlando {payload.get('hostname', '?')} ({payload.get('os', '')}) • Usuario: {payload.get('user', '')}"
+                text=t(
+                    "studio.controlling_status",
+                    host=payload.get("hostname", "?"),
+                    os=payload.get("os", ""),
+                    user=payload.get("user", ""),
+                )
             )
 
         elif ptype == PacketType.CLIPBOARD_SYNC:
@@ -1360,7 +1465,7 @@ class RemoteControlWindow(ctk.CTkToplevel):
                 try:
                     pyperclip.copy(txt)
                     self._status_left.configure(
-                        text=f"Portapapeles del huésped copiado ({len(txt)} caracteres)."
+                        text=t("studio.clip_pulled", n=len(txt))
                     )
                 except Exception:
                     pass
@@ -1373,19 +1478,25 @@ class RemoteControlWindow(ctk.CTkToplevel):
                 if payload.get("ok"):
                     self._request_list_dir(self._current_dir)
                 else:
-                    messagebox.showerror("Error", payload.get("error", "Falló la operación."), parent=self)
+                    messagebox.showerror(
+                        t("direct.generic_err"),
+                        payload.get("error", t("studio.files_op_failed")),
+                        parent=self,
+                    )
             elif action == "open":
                 if payload.get("ok"):
-                    self._status_left.configure(text=f"Abierto en el huésped: {payload.get('opened')}")
+                    self._status_left.configure(
+                        text=t("studio.files_opened", path=payload.get("opened"))
+                    )
             elif action == "upload_ready":
                 tid = payload.get("transfer_id", "")
                 if payload.get("ok"):
                     self._stream_upload_chunks(tid)
                 elif payload.get("exists") and tid in self._pending_uploads:
-                    fname = payload.get("filename", "el archivo")
+                    fname = payload.get("filename", t("studio.files_exists_default_name"))
                     if messagebox.askyesno(
-                        "Archivo existente",
-                        f"'{fname}' ya existe en el equipo huésped.\n¿Deseas sobrescribirlo?",
+                        t("studio.files_exists_title"),
+                        t("studio.files_exists_msg", name=fname),
                         parent=self,
                     ):
                         meta = self._pending_uploads[tid]
@@ -1405,22 +1516,30 @@ class RemoteControlWindow(ctk.CTkToplevel):
                         )
                     else:
                         self._pending_uploads.pop(tid, None)
-                        self._transfer_label.configure(text="Subida cancelada por el usuario.")
+                        self._transfer_label.configure(
+                            text=t("studio.files_upload_cancelled")
+                        )
                 else:
                     self._pending_uploads.pop(tid, None)
-                    self._transfer_label.configure(text=f"Subida rechazada: {payload.get('error')}")
+                    self._transfer_label.configure(
+                        text=t("studio.files_upload_rejected", err=payload.get("error"))
+                    )
             elif action == "upload_done":
                 if payload.get("ok"):
                     self._transfer_label.configure(
-                        text=f"Subida completada y verificada SHA-256: {payload.get('path')}"
+                        text=t("studio.files_upload_done", path=payload.get("path"))
                     )
                     self._request_list_dir(self._current_dir)
                 else:
-                    self._transfer_label.configure(text=f"Error de subida: {payload.get('error')}")
+                    self._transfer_label.configure(
+                        text=t("studio.files_upload_err", err=payload.get("error"))
+                    )
             elif action == "download_meta":
                 if not payload.get("ok"):
                     self._downloads.pop(payload.get("transfer_id", ""), None)
-                    self._transfer_label.configure(text=f"Descarga fallida: {payload.get('error')}")
+                    self._transfer_label.configure(
+                        text=t("studio.files_download_failed", err=payload.get("error"))
+                    )
             elif action == "download_done":
                 tid = payload.get("transfer_id", "")
                 st = self._downloads.pop(tid, None)
@@ -1432,13 +1551,15 @@ class RemoteControlWindow(ctk.CTkToplevel):
                     verified = (not remote_sha) or (local_sha == remote_sha)
                     self._transfer_label.configure(
                         text=(
-                            f"Descarga verificada SHA-256: {st['save_path']}"
+                            t("studio.files_download_verified", path=st["save_path"])
                             if verified
-                            else "Advertencia: hash SHA-256 no coincide."
+                            else t("studio.files_download_hash_mismatch")
                         )
                     )
                 else:
-                    self._transfer_label.configure(text=f"Error en descarga: {payload.get('error')}")
+                    self._transfer_label.configure(
+                        text=t("studio.files_download_err", err=payload.get("error"))
+                    )
 
         elif ptype == PacketType.SHELL_RESP:
             out = payload.get("stdout", "")
@@ -1455,11 +1576,19 @@ class RemoteControlWindow(ctk.CTkToplevel):
             if payload.get("action") == "kill":
                 if payload.get("ok"):
                     self._status_left.configure(
-                        text=f"Proceso finalizado: {payload.get('name')} (PID {payload.get('pid')})"
+                        text=t(
+                            "studio.sys_proc_killed",
+                            name=payload.get("name"),
+                            pid=payload.get("pid"),
+                        )
                     )
                     self._request_telemetry()
                 else:
-                    messagebox.showwarning("Procesos", payload.get("error", "No se pudo finalizar."), parent=self)
+                    messagebox.showwarning(
+                        t("studio.sys_proc_title"),
+                        payload.get("error", t("studio.sys_proc_kill_err")),
+                        parent=self,
+                    )
             else:
                 self._render_telemetry(payload)
 
@@ -1468,35 +1597,48 @@ class RemoteControlWindow(ctk.CTkToplevel):
                 if payload.get("ok"):
                     save_to = filedialog.asksaveasfilename(
                         parent=self,
-                        title="Guardar captura PNG del Huésped",
+                        title=t("studio.screenshot_save_title"),
                         defaultextension=".png",
-                        initialfile=f"captura_{time.strftime('%Y%m%d_%H%M%S')}.png",
-                        filetypes=[("Imagen PNG", "*.png")],
+                        initialfile=f"{t('studio.screenshot_file_prefix')}_{time.strftime('%Y%m%d_%H%M%S')}.png",
+                        filetypes=[(t("studio.screenshot_filetype"), "*.png")],
                     )
                     if save_to:
                         Path(save_to).write_bytes(base64.b64decode(payload["png_b64"]))
-                        self._status_left.configure(text=f"Captura guardada en: {save_to}")
+                        self._status_left.configure(
+                            text=t("studio.screenshot_saved", path=save_to)
+                        )
                 else:
-                    messagebox.showerror("Captura", payload.get("error", "Error."), parent=self)
+                    messagebox.showerror(
+                        t("studio.screenshot_err_title"),
+                        payload.get("error", t("direct.generic_err")),
+                        parent=self,
+                    )
             else:
                 msg = payload.get("message") or payload.get("error") or ""
                 if msg:
                     self._status_left.configure(text=msg)
 
         elif ptype == PacketType.CHAT_MSG:
+            sender = payload.get("sender", t("studio.chat_sender_guest"))
             self._append_chat(
-                f"{payload.get('sender', 'Huésped')} ({payload.get('ts', '')}): {payload.get('text', '')}\n"
+                f"{sender} ({payload.get('ts', '')}): {payload.get('text', '')}\n"
             )
             if self._active_tab != "chat":
                 self._status_left.configure(
-                    text=f"Nuevo mensaje de {payload.get('sender', 'Huésped')}: {payload.get('text', '')[:60]}"
+                    text=t(
+                        "studio.chat_new_msg",
+                        sender=sender,
+                        text=payload.get("text", "")[:60],
+                    )
                 )
 
     def _render_telemetry(self, data: dict[str, Any]) -> None:
         cpu = float(data.get("cpu_percent", 0))
         ram = float(data.get("ram_percent", 0))
         disk = float(data.get("disk_percent", 0))
-        self._cpu_lbl.configure(text=f"{cpu:.1f}% ({data.get('cpu_cores', 1)} hilos)")
+        self._cpu_lbl.configure(
+            text=t("studio.sys_threads", cpu=cpu, cores=data.get("cpu_cores", 1))
+        )
         self._cpu_bar.set(min(1.0, cpu / 100.0))
         self._ram_lbl.configure(
             text=f"{ram:.1f}% ({data.get('ram_used_gb', 0)}/{data.get('ram_total_gb', 0)} GB)"
@@ -1530,7 +1672,7 @@ class RemoteControlWindow(ctk.CTkToplevel):
             ).pack(side="left", padx=8)
             ctk.CTkButton(
                 row,
-                text="Finalizar",
+                text=t("studio.sys_btn_kill"),
                 width=74,
                 height=24,
                 corner_radius=6,
@@ -1567,7 +1709,7 @@ class RemoteControlWindow(ctk.CTkToplevel):
         self._stop.set()
         self.channel.close()
         try:
-            messagebox.showinfo("Sesión Finalizada", reason, parent=self)
+            messagebox.showinfo(t("studio.session_ended_title"), reason, parent=self)
         except Exception:
             pass
         if self.on_closed:
@@ -1585,7 +1727,7 @@ class RemoteControlWindow(ctk.CTkToplevel):
             send_json(
                 self.channel,
                 PacketType.DISCONNECT,
-                {"reason": "El anfitrión finalizó la sesión."},
+                {"reason": t("studio.host_ended_reason")},
             )
         except Exception:
             pass

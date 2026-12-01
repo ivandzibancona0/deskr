@@ -29,6 +29,7 @@ def get_app_icon_path() -> Path | None:
 
 # Persistent identity, TOFU trust store, and security audit directory
 CONFIG_DIR = Path.home() / ".deskremote"
+SETTINGS_FILE = CONFIG_DIR / "settings.json"
 IDENTITY_KEY_FILE = CONFIG_DIR / "identity_ed25519.key"
 TRUST_STORE_FILE = CONFIG_DIR / "known_peers.json"
 SSH_KNOWN_HOSTS_FILE = CONFIG_DIR / "tunnel_known_hosts"
@@ -55,11 +56,18 @@ MIN_FREE_DISK_MARGIN = 64 * 1024 * 1024  # Keep at least 64 MiB free disk space
 UPNP_LEASE_SECONDS = 1800  # 30-minute lease (reduced exposure on sudden crash)
 
 # Screen streaming presets (quality, max_fps, scale_factor)
+QUALITY_PRESETS_BY_KEY: dict[str, dict[str, float | int]] = {
+    "low": {"jpeg_quality": 40, "fps": 12, "scale": 0.65},
+    "balanced": {"jpeg_quality": 62, "fps": 20, "scale": 0.85},
+    "high": {"jpeg_quality": 78, "fps": 24, "scale": 1.0},
+    "ultra": {"jpeg_quality": 90, "fps": 30, "scale": 1.0},
+}
+
 QUALITY_PRESETS: dict[str, dict[str, float | int]] = {
-    "Baja (Ahorro)": {"jpeg_quality": 40, "fps": 12, "scale": 0.65},
-    "Balanceada": {"jpeg_quality": 62, "fps": 20, "scale": 0.85},
-    "Alta (Nítida)": {"jpeg_quality": 78, "fps": 24, "scale": 1.0},
-    "Ultra": {"jpeg_quality": 90, "fps": 30, "scale": 1.0},
+    "Baja (Ahorro)": QUALITY_PRESETS_BY_KEY["low"],
+    "Balanceada": QUALITY_PRESETS_BY_KEY["balanced"],
+    "Alta (Nítida)": QUALITY_PRESETS_BY_KEY["high"],
+    "Ultra": QUALITY_PRESETS_BY_KEY["ultra"],
 }
 
 # Minimalist Dual-Theme Palette (Light, Dark) for CustomTkinter
